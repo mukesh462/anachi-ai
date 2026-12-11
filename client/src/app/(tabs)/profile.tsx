@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { APP_COLORS, APP_FONT_STYLES } from '@/constants/appTheme';
 import { useAuthSession } from '@/context/AuthSessionContext';
+import { useUserLocation } from '@/context/LocationContext';
 import { UI_TRANSLATIONS } from '@/data/nambaKadaiUiData';
 import { useResponsive } from '@/utils/responsive';
 
@@ -12,9 +13,10 @@ export default function ProfileRoute() {
   const { session, clearSession, setLanguage } = useAuthSession();
   const [error, setError] = useState<string | null>(null);
   const lang = session?.lang ?? 'en';
+  const { location } = useUserLocation();
   const t = UI_TRANSLATIONS[lang];
   const displayName =
-    session?.customer?.name?.trim() || (lang === 'ta' ? 'கார்த்திக்' : 'Karthik');
+    session?.customer?.name?.trim() || (lang === 'ta' ? 'வாடிக்கையாளர்' : 'Customer');
 
   const toggleLanguage = async () => {
     try {
@@ -75,7 +77,7 @@ export default function ProfileRoute() {
             {t.savedAddrLabel}
           </Text>
           <Text style={[styles.value, { fontSize: rf(14) }]}>
-            {t.userAddress}
+            {location?.shortAddress || t.userAddress}
           </Text>
         </View>
 

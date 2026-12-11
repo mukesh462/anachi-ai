@@ -29,6 +29,7 @@ import { FloatingCartBar } from '@/components/cart/FloatingCartBar';
 import { ImageWithSkeleton } from '@/components/ui/ImageWithSkeleton';
 import { ProductGridSkeleton } from '@/components/ui/StoreSkeletonLoader';
 import { APP_COLORS, APP_FONT_STYLES } from '@/constants/appTheme';
+import { useUserLocation } from '@/context/LocationContext';
 import { AppLang, UiProduct } from '@/data/nambaKadaiUiData';
 import { ProductDetailScreenView } from '@/screens/ProductDetailScreenView';
 import { catalogApi, mapApiProductToUiProduct } from '@/services/apiClient';
@@ -58,6 +59,7 @@ export function CategoryListScreenView({
   onBack,
 }: CategoryListScreenViewProps) {
   const { rs, rf, wp } = useResponsive();
+  const { location } = useUserLocation();
   const [products, setProducts] = useState<UiProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<CategoryFilterState>(
@@ -167,10 +169,14 @@ export function CategoryListScreenView({
             </Text>
             <View style={styles.etaSubRow}>
               <Zap size={rs(11)} color="#FACC15" fill="#FACC15" />
-              <Text style={[styles.etaText, { fontSize: rf(11) }]}>11 mins</Text>
-              <Text style={[styles.addressText, { fontSize: rf(11) }]} numberOfLines={1}>
-                • {lang === 'ta' ? 'பெருங்குடி, சென்னை' : 'Perungudi, Chennai'}
+              <Text style={[styles.etaText, { fontSize: rf(11) }]}>
+                {lang === 'ta' ? 'விரைவு டெலிவரி' : 'Fast Delivery'}
               </Text>
+              {location?.shortAddress ? (
+                <Text style={[styles.addressText, { fontSize: rf(11) }]} numberOfLines={1}>
+                  • {location.shortAddress}
+                </Text>
+              ) : null}
             </View>
           </View>
 
@@ -349,7 +355,7 @@ export function CategoryListScreenView({
                     <View style={[styles.ratingRow, { marginTop: rs(4) }]}>
                       <Star size={rs(10)} color="#16A34A" fill="#16A34A" />
                       <Text style={[styles.ratingText, { fontSize: rf(10.5) }]}>
-                        4.8 (764) • 11 mins
+                        4.8 (764)
                       </Text>
                     </View>
                   </Pressable>

@@ -6,6 +6,8 @@ import {
   APP_COLORS,
   APP_FONT_STYLES,
 } from '@/constants/appTheme';
+import { useAuthSession } from '@/context/AuthSessionContext';
+import { useUserLocation } from '@/context/LocationContext';
 import { AppLang, UI_TRANSLATIONS } from '@/data/nambaKadaiUiData';
 import { useResponsive } from '@/utils/responsive';
 
@@ -25,10 +27,25 @@ export function HomeHeader({
   onPressCart,
 }: HomeHeaderProps) {
   const { rs, rf, wp } = useResponsive();
+  const { session } = useAuthSession();
+  const { location, isDetecting, refreshLocation } = useUserLocation();
   const [termIdx, setTermIdx] = useState(0);
-
   const t = UI_TRANSLATIONS[lang];
-  const displayName = userName?.trim() || (lang === 'ta' ? 'கார்த்திக்' : 'Karthik');
+
+  const displayName =
+    userName?.trim() ||
+    session?.customer?.name?.trim() ||
+    (lang === 'ta' ? 'வாடிக்கையாளர்' : 'Customer');
+
+  const locationLabel =
+    location?.shortAddress ||
+    (isDetecting
+      ? lang === 'ta'
+        ? 'இருப்பிடம் கண்டறிகிறது...'
+        : 'Detecting location...'
+      : lang === 'ta'
+        ? 'இருப்பிடத்தைத் தேர்ந்தெடுக்கவும்'
+        : 'Tap to enable location');
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -88,12 +105,17 @@ export function HomeHeader({
               numberOfLines={1}>
               {getGreeting()}
             </Text>
-            <View style={styles.addressRow}>
+            <Pressable
+              style={styles.addressRow}
+              onPress={() => void refreshLocation()}
+              hitSlop={6}>
               <MapPin size={rs(11)} color={APP_COLORS.gold} />
-              <Text style={[styles.addressText, { fontSize: rf(10.5) }]}>
-                {t.userAddress}
+              <Text
+                style={[styles.addressText, { fontSize: rf(10.5) }]}
+                numberOfLines={1}>
+                {locationLabel}
               </Text>
-            </View>
+            </Pressable>
           </View>
         </View>
 

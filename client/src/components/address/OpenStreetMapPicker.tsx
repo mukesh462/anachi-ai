@@ -210,7 +210,7 @@ export async function reverseGeocodeOpenStreetMap(
   }
 
   return {
-    title: 'Perungudi • Ward 184',
+    title: 'Current Location',
     subtitle: `Lat ${lat.toFixed(4)}, Lng ${lng.toFixed(4)} • Chennai, Tamil Nadu`,
   };
 }
@@ -409,7 +409,7 @@ function moveCamera(
 export function OpenStreetMapPicker({
   lat,
   lng,
-  areaLabel = 'Perungudi',
+  areaLabel = 'Current Location',
   onChangeCoords,
   onRecenter,
 }: OpenStreetMapPickerProps) {

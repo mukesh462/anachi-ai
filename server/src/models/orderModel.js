@@ -125,7 +125,7 @@ async function createOrder(
       receiverName: String(receiverName || 'User').trim(),
       receiverPhone: String(receiverPhone || '').trim(),
       deliveryAddress: String(deliveryAddress || '').trim(),
-      arrivedIn: '11 MINS',
+      arrivedIn: 'Fast Delivery',
       items: {
         create: orderItemsData,
       },

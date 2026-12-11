@@ -594,7 +594,7 @@ export function AddressCollectionView({
                 ? 'பெயர் (e.g. Karthik)'
                 : currentStep === 'street'
                   ? 'தெரு / வீட்டு எண் (e.g. 12 Gandhi St)'
-                  : 'ஏரியா (e.g. Perungudi, Chennai)'
+                  : 'ஏரியா / நகரம் (Area / City)'
             }
             placeholderTextColor="#9CA3AF"
             style={[styles.addressInput, { fontSize: rf(13.5) }]}

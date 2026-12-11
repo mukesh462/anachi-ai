@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthSessionProvider } from '@/context/AuthSessionContext';
+import { LocationProvider } from '@/context/LocationContext';
 import { StoreProvider } from '@/context/StoreContext';
 
 SplashScreen.preventAutoHideAsync();
@@ -18,10 +19,12 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider value={DefaultTheme}>
         <AuthSessionProvider>
-          <StoreProvider>
-            <StatusBar style="light" />
-            <Stack screenOptions={{ headerShown: false }} />
-          </StoreProvider>
+          <LocationProvider>
+            <StoreProvider>
+              <StatusBar style="light" />
+              <Stack screenOptions={{ headerShown: false }} />
+            </StoreProvider>
+          </LocationProvider>
         </AuthSessionProvider>
       </ThemeProvider>
     </SafeAreaProvider>

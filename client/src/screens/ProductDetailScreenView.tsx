@@ -314,7 +314,9 @@ export function ProductDetailScreenView({
           <Star size={rs(9)} color="#F59E0B" fill="#F59E0B" />
           <Text style={[styles.miniRatingText, { fontSize: rf(9) }]}>4.8</Text>
           <Clock size={rs(9)} color="#166534" style={{ marginLeft: 4 }} />
-          <Text style={[styles.miniEtaText, { fontSize: rf(8.5) }]}>11 MINS</Text>
+          <Text style={[styles.miniEtaText, { fontSize: rf(8.5) }]}>
+            {lang === 'ta' ? 'விரைவு' : 'FAST'}
+          </Text>
         </View>
 
         {itemDiscount > 0 && (
@@ -489,7 +491,9 @@ export function ProductDetailScreenView({
               </View>
               <Text style={styles.dotDivider}>|</Text>
               <Clock size={rs(12)} color={APP_COLORS.deepMaroon} />
-              <Text style={[styles.etaLabel, { fontSize: rf(11.5) }]}>11 mins</Text>
+              <Text style={[styles.etaLabel, { fontSize: rf(11.5) }]}>
+                {lang === 'ta' ? 'விரைவு டெலிவரி' : 'Fast Delivery'}
+              </Text>
             </View>
 
             <Text style={[styles.productTitle, { fontSize: rf(18) }]}>{name}</Text>

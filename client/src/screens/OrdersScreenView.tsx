@@ -55,7 +55,7 @@ function mapOrderDtoToRecord(dto: OrderDto): CustomerOrderRecord {
     id: dto.orderNumber,
     status: dto.status === 'cancelled' ? 'cancelled' : 'delivered',
     placedAt: `Placed at ${formattedDate}`,
-    arrivedIn: dto.arrivedIn || '11 MINS',
+    arrivedIn: dto.arrivedIn && !dto.arrivedIn.includes('11') ? dto.arrivedIn : 'Fast Delivery',
     totalAmount: dto.totalAmount,
     itemTotal: dto.itemTotal,
     mrpTotal: dto.mrpTotal,

@@ -30,6 +30,7 @@ import { FullPageLoader } from '@/components/ui/FullPageLoader';
 import { ImageWithSkeleton } from '@/components/ui/ImageWithSkeleton';
 import { APP_COLORS, APP_FONT_STYLES } from '@/constants/appTheme';
 import { useAuthSession } from '@/context/AuthSessionContext';
+import { useUserLocation } from '@/context/LocationContext';
 import { useStore } from '@/context/StoreContext';
 import {
   AppLang,
@@ -75,6 +76,7 @@ export function CartScreenView({
 }: CartScreenViewProps) {
   const { rs, rf, wp } = useResponsive();
   const { session } = useAuthSession();
+  const { location } = useUserLocation();
   const { apiProducts } = useStore();
 
   const [addresses, setAddresses] = useState<CustomerAddressDto[]>([]);
@@ -305,7 +307,7 @@ export function CartScreenView({
               <Text style={[styles.stateSub, { fontSize: rf(13) }]}>
                 {lang === 'ta'
                   ? `ஆர்டர் எண் ${placedOrderId} — உங்கள் அண்ணாச்சி கடையிலிருந்து விரைவில் டெலிவரி செய்யப்படும்.`
-                  : `Order ${placedOrderId} is confirmed and will be delivered in 11 mins from Anachi Kadai.`}
+                  : `Order ${placedOrderId} is confirmed from Anachi Kadai.`}
               </Text>
               <View style={{ flexDirection: 'row', gap: rs(10), marginTop: rs(6) }}>
                 {onViewOrders && (
@@ -424,8 +426,8 @@ export function CartScreenView({
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.etaTitle, { fontSize: rf(14.5) }]}>
                         {lang === 'ta'
-                          ? '11 நிமிடங்களில் டெலிவரி'
-                          : 'Delivering in 11 mins'}
+                          ? 'விரைவு டெலிவரி'
+                          : 'Fast Delivery'}
                       </Text>
                       <Text style={[styles.etaSub, { fontSize: rf(11.5) }]}>
                         {lang === 'ta'
@@ -670,7 +672,7 @@ export function CartScreenView({
                     gap: rs(10),
                   },
                 ]}>
-                {selectedAddress && (
+                {selectedAddress ? (
                   <View style={styles.selectedAddrRow}>
                     <MapPin size={rs(16)} color={APP_COLORS.deepMaroon} />
                     <View style={{ flex: 1 }}>
@@ -693,7 +695,28 @@ export function CartScreenView({
                       </Text>
                     </Pressable>
                   </View>
-                )}
+                ) : location?.shortAddress ? (
+                  <View style={styles.selectedAddrRow}>
+                    <MapPin size={rs(16)} color={APP_COLORS.deepMaroon} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.addrHead, { fontSize: rf(12.5) }]}>
+                        {lang === 'ta' ? 'தற்போதைய இருப்பிடம்' : 'Current Location'}
+                      </Text>
+                      <Text
+                        style={[styles.addrSub, { fontSize: rf(11) }]}
+                        numberOfLines={1}>
+                        {location.fullAddress || location.shortAddress}
+                      </Text>
+                    </View>
+                    <Pressable
+                      hitSlop={8}
+                      onPress={() => setAddressSheetVisible(true)}>
+                      <Text style={[styles.changeLink, { fontSize: rf(12) }]}>
+                        {lang === 'ta' ? 'சேர்' : 'Add'}
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : null}
 
                 {!selectedAddress ? (
                   <Pressable

@@ -30,6 +30,7 @@ import {
 import { FloatingCartBar } from '@/components/cart/FloatingCartBar';
 import { ImageWithSkeleton } from '@/components/ui/ImageWithSkeleton';
 import { APP_COLORS, APP_FONT_STYLES } from '@/constants/appTheme';
+import { useUserLocation } from '@/context/LocationContext';
 import {
   AppLang,
   HOME_CATEGORIES,
@@ -87,6 +88,7 @@ export function CategoryProductsScreenView({
   onBack,
 }: CategoryProductsScreenViewProps) {
   const { rs, rf, wp } = useResponsive();
+  const { location } = useUserLocation();
   const resolvedInitialSlug =
     initialCategorySlug ||
     (initialCategory === 'bestseller'
@@ -255,10 +257,14 @@ export function CategoryProductsScreenView({
             </Text>
             <View style={styles.etaSubRow}>
               <Zap size={rs(11)} color="#FACC15" fill="#FACC15" />
-              <Text style={[styles.etaText, { fontSize: rf(11) }]}>11 mins</Text>
-              <Text style={[styles.addressText, { fontSize: rf(11) }]} numberOfLines={1}>
-                • {lang === 'ta' ? 'பெருங்குடி, சென்னை' : 'Perungudi, Chennai'}
+              <Text style={[styles.etaText, { fontSize: rf(11) }]}>
+                {lang === 'ta' ? 'விரைவு டெலிவரி' : 'Fast Delivery'}
               </Text>
+              {location?.shortAddress ? (
+                <Text style={[styles.addressText, { fontSize: rf(11) }]} numberOfLines={1}>
+                  • {location.shortAddress}
+                </Text>
+              ) : null}
             </View>
           </View>
 
@@ -411,8 +417,8 @@ export function CategoryProductsScreenView({
                 </Text>
                 <Text style={[styles.promoSub, { fontSize: rf(11), marginTop: rs(2) }]}>
                   {lang === 'ta'
-                    ? '11 நிமிடங்களில் உங்கள் வீட்டு வாசலில்'
-                    : 'Delivered fresh in 11 mins from Anachi Kadai'}
+                    ? 'அண்ணாச்சி கடையிலிருந்து விரைவு டெலிவரி'
+                    : 'Delivered fresh from Anachi Kadai'}
                 </Text>
               </View>
               <Text style={{ fontSize: rf(28) }}>{activeCategoryMeta.emoji}</Text>
@@ -522,7 +528,7 @@ export function CategoryProductsScreenView({
                       <View style={[styles.ratingRow, { marginTop: rs(4) }]}>
                         <Star size={rs(10)} color="#16A34A" fill="#16A34A" />
                         <Text style={[styles.ratingVal, { fontSize: rf(10) }]}>
-                          4.8 (764) • 11 mins
+                          4.8 (764)
                         </Text>
                       </View>
                     </Pressable>

@@ -37,6 +37,7 @@ import {
 import { FullPageLoader } from '@/components/ui/FullPageLoader';
 import { APP_COLORS, APP_FONT_STYLES } from '@/constants/appTheme';
 import { useAuthSession } from '@/context/AuthSessionContext';
+import { useUserLocation } from '@/context/LocationContext';
 import { AppLang } from '@/data/nambaKadaiUiData';
 import { customerApi, CustomerAddressDto } from '@/services/apiClient';
 import { useResponsive } from '@/utils/responsive';
@@ -103,6 +104,7 @@ export function AddressesScreenView({
 }: AddressesScreenViewProps) {
   const { rs, rf, wp } = useResponsive();
   const { session } = useAuthSession();
+  const { location } = useUserLocation();
   const formScrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const keyboardVisibleRef = useRef(false);
   const scrollToBottomAfterKeyboardRef = useRef(false);
@@ -169,11 +171,13 @@ export function AddressesScreenView({
   const [editingId, setEditingId] = useState<string | null>(null);
 
   // Map & Search state
-  const [pinLat, setPinLat] = useState(12.9654);
-  const [pinLng, setPinLng] = useState(80.2461);
-  const [areaTitle, setAreaTitle] = useState('Perungudi');
+  const [pinLat, setPinLat] = useState(location?.lat ?? 13.0827);
+  const [pinLng, setPinLng] = useState(location?.lng ?? 80.2707);
+  const [areaTitle, setAreaTitle] = useState(
+    location?.shortAddress || 'Current Location'
+  );
   const [areaSubtitle, setAreaSubtitle] = useState(
-    'Old Mahabalipuram Rd, Perungudi, Chennai, TN, India'
+    location?.fullAddress || ''
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<GeoPlaceResult[]>([]);
@@ -234,10 +238,10 @@ export function AddressesScreenView({
     setLandmark('');
     setReceiverName(userName);
     setReceiverPhone(phone.replace(/^\+91\s*/, ''));
-    setPinLat(12.9654);
-    setPinLng(80.2461);
-    setAreaTitle('Perungudi');
-    setAreaSubtitle('Old Mahabalipuram Rd, Perungudi, Chennai, TN, India');
+    setPinLat(location?.lat ?? 13.0827);
+    setPinLng(location?.lng ?? 80.2707);
+    setAreaTitle(location?.shortAddress || 'Current Location');
+    setAreaSubtitle(location?.fullAddress || '');
     setMode('map');
   };
 
