@@ -21,13 +21,24 @@ import {
   APP_FONT_STYLES,
   APP_RADII,
 } from '@/constants/appTheme';
+import {
+  authApi,
+  CustomerProfile,
+  getApiErrorMessage,
+} from '@/services/apiClient';
 import { useResponsive } from '@/utils/responsive';
+
+export interface OtpVerifiedPayload {
+  token: string;
+  customer: CustomerProfile;
+  isNewUser: boolean;
+}
 
 interface OtpScreenViewProps {
   phone?: string;
   initialLang?: 'en' | 'ta';
   onBack?: () => void;
-  onVerified?: () => void | Promise<void>;
+  onVerified?: (payload?: OtpVerifiedPayload) => void | Promise<void>;
 }
 
 const COPY = {
@@ -76,6 +87,7 @@ export function OtpScreenView({
   const [focusedIdx, setFocusedIdx] = useState<number>(0);
   const [secondsLeft, setSecondsLeft] = useState(30);
   const [error, setError] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
   const inputRefs = useRef<Array<React.ComponentRef<typeof TextInput> | null>>([
     null,
@@ -137,18 +149,32 @@ export function OtpScreenView({
   };
 
   const handleVerify = async () => {
+    if (verifying) return;
     const code = digits.join('');
-    if (code !== '1234') {
+    if (!/^\d{4}$/.test(code)) {
       setError(t.error);
       return;
     }
 
     setError(null);
+    setVerifying(true);
     try {
-      await onVerified?.();
+      const authResult = await authApi.verifyOtp(phone, code, lang);
+      await onVerified?.(authResult);
     } catch (verificationError) {
-      console.error('Failed to save the verified login session.', verificationError);
-      setError(t.saveError);
+      setError(getApiErrorMessage(verificationError, t.error));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setError(null);
+    try {
+      const res = await authApi.resendOtp(phone, lang);
+      setSecondsLeft(res.resendCooldownSeconds || 30);
+    } catch (resendError) {
+      setError(getApiErrorMessage(resendError, t.saveError));
     }
   };
 
@@ -357,11 +383,13 @@ export function OtpScreenView({
                   {
                     paddingVertical: rs(14),
                     borderRadius: APP_RADII.pill,
+                    opacity: verifying ? 0.7 : 1,
                   },
                 ]}
-                onPress={handleVerify}>
+                disabled={verifying}
+                onPress={() => void handleVerify()}>
                 <Text style={[styles.verifyBtnText, { fontSize: rf(15) }]}>
-                  {t.verify}
+                  {verifying ? (lang === 'ta' ? 'சரிபார்க்கிறது...' : 'Verifying...') : t.verify}
                 </Text>
               </Pressable>
 
@@ -375,7 +403,7 @@ export function OtpScreenView({
                     </Text>
                   </Text>
                 ) : (
-                  <Pressable onPress={() => setSecondsLeft(30)}>
+                  <Pressable onPress={() => void handleResend()}>
                     <Text style={[styles.resendLink, { fontSize: rf(12) }]}>
                       {t.resendNow}
                     </Text>

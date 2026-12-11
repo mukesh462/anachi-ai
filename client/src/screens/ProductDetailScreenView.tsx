@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BackHandler,
   NativeScrollEvent,
@@ -11,7 +11,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ChevronDown,
   ChevronLeft,
@@ -25,16 +26,18 @@ import {
   Truck,
 } from 'lucide-react-native';
 
+import { ImageWithSkeleton } from '@/components/ui/ImageWithSkeleton';
 import { APP_COLORS, APP_FONT_STYLES } from '@/constants/appTheme';
 import {
-  ALL_UI_PRODUCTS,
   AppLang,
   UiProduct,
 } from '@/data/nambaKadaiUiData';
+import { CategoryListScreenView } from '@/screens/CategoryListScreenView';
 import {
   ProductGalleryScreenView,
   ProductGallerySlide,
 } from '@/screens/ProductGalleryScreenView';
+import { catalogApi, mapApiProductToUiProduct } from '@/services/apiClient';
 import { useResponsive } from '@/utils/responsive';
 
 interface ProductDetailScreenViewProps {
@@ -45,6 +48,27 @@ interface ProductDetailScreenViewProps {
   onSelectProduct: (product: UiProduct) => void;
   onOpenSearch?: () => void;
   onBack: () => void;
+}
+
+const GENERIC_BRANDS = new Set([
+  'nambakadai choice',
+  'anachi kadai',
+  'local',
+  'fresh farm',
+  'unknown',
+  '',
+]);
+
+function resolveDisplayBrand(product: UiProduct): string {
+  const rawBrand = (product.brand || '').trim();
+  if (rawBrand && !GENERIC_BRANDS.has(rawBrand.toLowerCase())) {
+    return rawBrand;
+  }
+  const firstWord = product.en.trim().split(/\s+/)[0] || '';
+  if (firstWord.length >= 3) {
+    return firstWord.replace(/[^a-zA-Z0-9]/g, '') || 'Anachi Kadai';
+  }
+  return rawBrand || 'Anachi Kadai';
 }
 
 export function ProductDetailScreenView({
@@ -58,20 +82,24 @@ export function ProductDetailScreenView({
 }: ProductDetailScreenViewProps) {
   const { rs, rf, wp } = useResponsive();
   const { width: screenWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const heroHeight = rs(300) + insets.top;
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const heroScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [showCompactHeader, setShowCompactHeader] = useState(false);
   const [highlightsExpanded, setHighlightsExpanded] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [galleryVisible, setGalleryVisible] = useState(false);
+  const [brandListOpen, setBrandListOpen] = useState(false);
 
   useEffect(() => {
+    if (brandListOpen || galleryVisible) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       onBack();
       return true;
     });
     return () => sub.remove();
-  }, [onBack]);
+  }, [onBack, brandListOpen, galleryVisible]);
 
   // Reset scroll & expanded state when switching to a similar product
   useEffect(() => {
@@ -79,6 +107,7 @@ export function ProductDetailScreenView({
     setShowCompactHeader(false);
     setActiveSlide(0);
     setGalleryVisible(false);
+    setBrandListOpen(false);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
     heroScrollRef.current?.scrollTo({ x: 0, animated: false });
   }, [product.id]);
@@ -87,60 +116,105 @@ export function ProductDetailScreenView({
   const name = lang === 'ta' ? product.ta : product.en;
   const altName = lang === 'ta' ? product.en : product.ta;
   const weight = lang === 'ta' ? product.weightTa : product.weightEn;
+  const brandName = resolveDisplayBrand(product);
 
-  const gallerySlides: ProductGallerySlide[] = useMemo(
-    () => [
-      {
-        id: 'front',
-        label: lang === 'ta' ? 'முன்பக்க தோற்றம்' : 'Front Pack',
+  const gallerySlides: ProductGallerySlide[] = useMemo(() => {
+    const rawImgs =
+      product.images && product.images.length > 0
+        ? product.images
+        : product.imageUrl
+          ? [product.imageUrl]
+          : [];
+
+    const isLowQualityOrSvg = (url: string) => {
+      const lower = url.toLowerCase();
+      const base = lower.split('?')[0].split('/').pop() || '';
+      return (
+        lower.includes('/thumbnails/') ||
+        lower.includes('thumb_') ||
+        lower.endsWith('.svg') ||
+        /_1\.(?:jpg|jpeg|png|webp)$/.test(base)
+      );
+    };
+
+    const hdImgs = rawImgs.filter((url) => Boolean(url) && !isLowQualityOrSvg(url));
+    const finalImgs =
+      hdImgs.length > 0
+        ? hdImgs
+        : product.imageUrl && !isLowQualityOrSvg(product.imageUrl)
+          ? [product.imageUrl]
+          : [];
+
+    if (finalImgs.length > 0) {
+      return finalImgs.map((url, idx) => ({
+        id: `hd-${idx}`,
         emoji: product.emoji,
-        subtitle: `${name} (${weight})`,
-        bg: '#FFFFFF',
-      },
+        imageUrl: url,
+      }));
+    }
+
+    return [
       {
-        id: 'quality',
-        label: lang === 'ta' ? 'தர உத்தரவாதம்' : 'Fresh Quality',
-        emoji: '✨',
-        subtitle: lang === 'ta' ? 'அண்ணாச்சி கடை சிறப்புத் தேர்வு' : 'Handpicked Anachi Kadai Quality',
-        bg: '#FEF9E7',
+        id: 'fallback',
+        emoji: product.emoji,
       },
-      {
-        id: 'pack',
-        label: lang === 'ta' ? 'பேக்கிங் & எடை' : 'Pack & Weight',
-        emoji: '📦',
-        subtitle: `Net Weight: ${weight} • Sealed Pack`,
-        bg: '#F8FAFC',
-      },
-      {
-        id: 'kitchen',
-        label: lang === 'ta' ? 'சமையல் பயன்பாடு' : 'Kitchen Ready',
-        emoji: '🍲',
-        subtitle: lang === 'ta' ? 'தினசரி சமையலுக்கு ஏற்றது' : 'Ideal for everyday cooking',
-        bg: '#FFFDF7',
-      },
-    ],
-    [lang, product.emoji, name, weight]
-  );
+    ];
+  }, [product.emoji, product.imageUrl, product.images]);
+
   const savings = Math.max(0, product.mrp - product.price);
   const discountPct =
     product.mrp > product.price
       ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
       : 0;
 
-  const similarProducts = useMemo(
-    () => ALL_UI_PRODUCTS.filter((p) => p.id !== product.id).slice(0, 6),
-    [product.id]
-  );
+  const [similarProducts, setSimilarProducts] = useState<UiProduct[]>([]);
+  const [topCategoryProducts, setTopCategoryProducts] = useState<UiProduct[]>([]);
 
-  const topCategoryProducts = useMemo(
-    () => ALL_UI_PRODUCTS.filter((p) => p.id !== product.id).slice(6, 12),
-    [product.id]
-  );
+  useEffect(() => {
+    let active = true;
+    const loadRelated = async () => {
+      try {
+        const [catRes, allRes] = await Promise.all([
+          catalogApi.listProducts({
+            category: product.categorySlug,
+            limit: 20,
+          }),
+          catalogApi.listProducts({ limit: 24 }),
+        ]);
+        if (!active) return;
 
-  const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const catMapped = catRes.products
+          .map(mapApiProductToUiProduct)
+          .filter((p) => p.id !== product.id);
+        const allMapped = allRes.products
+          .map(mapApiProductToUiProduct)
+          .filter((p) => p.id !== product.id);
+
+        const similar = (catMapped.length > 0 ? catMapped : allMapped).slice(0, 6);
+        const similarIds = new Set(similar.map((s) => s.id));
+        const topRemainder = [
+          ...catMapped.filter((p) => !similarIds.has(p.id)),
+          ...allMapped.filter((p) => !similarIds.has(p.id)),
+        ].slice(0, 6);
+
+        setSimilarProducts(similar);
+        setTopCategoryProducts(topRemainder);
+      } catch {
+        if (!active) return;
+        setSimilarProducts([]);
+        setTopCategoryProducts([]);
+      }
+    };
+    void loadRelated();
+    return () => {
+      active = false;
+    };
+  }, [product.id, product.categorySlug]);
+
+  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = e.nativeEvent.contentOffset.y;
-    setShowCompactHeader(y > 190);
-  };
+    setShowCompactHeader(y > 220);
+  }, []);
 
   const handleShare = async () => {
     try {
@@ -151,6 +225,24 @@ export function ProductDetailScreenView({
       // Ignore share cancellation
     }
   };
+
+  if (brandListOpen) {
+    return (
+      <CategoryListScreenView
+        title={
+          lang === 'ta'
+            ? `${brandName} பொருட்கள்`
+            : `${brandName} Products`
+        }
+        brandFilter={brandName}
+        lang={lang}
+        cart={cart}
+        onUpdateQty={onUpdateQty}
+        onOpenSearch={onOpenSearch}
+        onBack={() => setBrandListOpen(false)}
+      />
+    );
+  }
 
   const renderMiniGridCard = (item: UiProduct) => {
     const itemQty = cart[item.id] || 0;
@@ -166,8 +258,13 @@ export function ProductDetailScreenView({
         key={item.id}
         style={[styles.miniCard, { width: '31.5%', borderRadius: rs(12), padding: rs(6) }]}
         onPress={() => onSelectProduct(item)}>
-        <View style={[styles.miniImageBox, { height: rs(72), borderRadius: rs(10) }]}>
-          <Text style={{ fontSize: rf(32) }}>{item.emoji}</Text>
+        <View style={[styles.miniImageBox, { height: rs(72), borderRadius: rs(10), overflow: 'hidden' }]}>
+          <ImageWithSkeleton
+            uri={item.imageUrl}
+            fallbackEmoji={item.emoji}
+            emojiSize={rf(30)}
+            style={{ width: '100%', height: '100%' }}
+          />
           {itemQty === 0 ? (
             <Pressable
               style={[
@@ -237,25 +334,36 @@ export function ProductDetailScreenView({
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+    <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
+      <StatusBar style={showCompactHeader ? 'light' : 'dark'} />
       <View style={styles.container}>
-        {/* Top Floating / Compact Sticky Header */}
-        <View
-          style={[
-            styles.topHeader,
-            showCompactHeader && styles.topHeaderCompact,
-            { paddingHorizontal: wp(4), paddingVertical: rs(8) },
-          ]}>
-          <Pressable
-            style={[styles.circleBtn, { width: rs(38), height: rs(38), borderRadius: rs(19) }]}
-            onPress={onBack}>
-            <ChevronLeft size={rs(20)} color={APP_COLORS.deepMaroon} />
-          </Pressable>
+        {/* Compact Sticky Header (covers full top status/network area in maroon theme) */}
+        {showCompactHeader && (
+          <View
+            style={[
+              styles.topHeader,
+              styles.topHeaderCompact,
+              {
+                paddingTop: insets.top + rs(8),
+                paddingBottom: rs(10),
+                paddingHorizontal: wp(4),
+              },
+            ]}>
+            <Pressable
+              style={[styles.compactCircleBtn, { width: rs(38), height: rs(38), borderRadius: rs(19) }]}
+              onPress={onBack}
+              hitSlop={12}>
+              <ChevronLeft size={rs(20)} color={APP_COLORS.white} />
+            </Pressable>
 
-          {showCompactHeader ? (
             <View style={styles.compactTitleWrap}>
-              <View style={[styles.compactThumb, { width: rs(32), height: rs(32), borderRadius: rs(8) }]}>
-                <Text style={{ fontSize: rf(18) }}>{product.emoji}</Text>
+              <View style={[styles.compactThumb, { width: rs(32), height: rs(32), borderRadius: rs(8), overflow: 'hidden' }]}>
+                <ImageWithSkeleton
+                  uri={gallerySlides[0]?.imageUrl}
+                  fallbackEmoji={product.emoji}
+                  emojiSize={rf(18)}
+                  style={{ width: '100%', height: '100%' }}
+                />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.compactName, { fontSize: rf(12.5) }]} numberOfLines={1}>
@@ -269,25 +377,25 @@ export function ProductDetailScreenView({
                 </View>
               </View>
             </View>
-          ) : (
-            <View style={{ flex: 1 }} />
-          )}
 
-          <View style={[styles.headerRightActions, { gap: rs(8) }]}>
-            {onOpenSearch && (
+            <View style={[styles.headerRightActions, { gap: rs(8) }]}>
+              {onOpenSearch && (
+                <Pressable
+                  style={[styles.compactCircleBtn, { width: rs(38), height: rs(38), borderRadius: rs(19) }]}
+                  onPress={onOpenSearch}
+                  hitSlop={8}>
+                  <Search size={rs(18)} color={APP_COLORS.white} />
+                </Pressable>
+              )}
               <Pressable
-                style={[styles.circleBtn, { width: rs(38), height: rs(38), borderRadius: rs(19) }]}
-                onPress={onOpenSearch}>
-                <Search size={rs(18)} color={APP_COLORS.deepMaroon} />
+                style={[styles.compactCircleBtn, { width: rs(38), height: rs(38), borderRadius: rs(19) }]}
+                onPress={handleShare}
+                hitSlop={8}>
+                <Share2 size={rs(18)} color={APP_COLORS.white} />
               </Pressable>
-            )}
-            <Pressable
-              style={[styles.circleBtn, { width: rs(38), height: rs(38), borderRadius: rs(19) }]}
-              onPress={handleShare}>
-              <Share2 size={rs(18)} color={APP_COLORS.deepMaroon} />
-            </Pressable>
+            </View>
           </View>
-        </View>
+        )}
 
         <ScrollView
           ref={scrollRef}
@@ -295,12 +403,8 @@ export function ProductDetailScreenView({
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: rs(24), gap: rs(12) }}>
-          {/* Hero Carousel Showcase (Tap to open Product Gallery) */}
-          <View style={[styles.heroBox, { height: rs(245) }]}>
-            <View style={styles.vegDotBox}>
-              <View style={styles.vegDot} />
-            </View>
-
+          {/* Full-Width Edge-to-Edge Hero Carousel (covers full top network/status bar area) */}
+          <View style={[styles.heroBox, { height: heroHeight }]}>
             <ScrollView
               ref={heroScrollRef}
               horizontal
@@ -316,32 +420,62 @@ export function ProductDetailScreenView({
               {gallerySlides.map((slide, idx) => (
                 <Pressable
                   key={slide.id}
-                  style={[
-                    styles.heroSlide,
-                    { width: screenWidth, height: rs(220), backgroundColor: slide.bg },
-                  ]}
+                  style={{ width: screenWidth, height: heroHeight }}
                   onPress={() => {
                     setActiveSlide(idx);
                     setGalleryVisible(true);
                   }}>
-                  <Text style={{ fontSize: rf(108) }}>{slide.emoji}</Text>
-                  <View style={styles.slideTagPill}>
-                    <Text style={[styles.slideTagText, { fontSize: rf(10.5) }]}>
-                      {slide.label}
-                    </Text>
-                  </View>
+                  <ImageWithSkeleton
+                    uri={slide.imageUrl}
+                    fallbackEmoji={slide.emoji}
+                    emojiSize={rf(110)}
+                    contentFit="cover"
+                    style={{ width: screenWidth, height: heroHeight, backgroundColor: '#FFFFFF' }}
+                  />
                 </Pressable>
               ))}
             </ScrollView>
 
-            <View style={styles.dotsRow}>
-              {gallerySlides.map((slide, idx) => (
-                <View
-                  key={slide.id}
-                  style={[styles.dot, idx === activeSlide && styles.dotActive]}
-                />
-              ))}
+            {/* Floating Top Bar Overlaid on Hero */}
+            <View
+              pointerEvents="box-none"
+              style={[styles.floatingTopBar, { paddingHorizontal: wp(4), top: insets.top + rs(8) }]}>
+              <Pressable
+                style={[styles.circleBtn, { width: rs(38), height: rs(38), borderRadius: rs(19) }]}
+                onPress={onBack}
+                hitSlop={12}>
+                <ChevronLeft size={rs(20)} color={APP_COLORS.deepMaroon} />
+              </Pressable>
+
+              <View style={[styles.headerRightActions, { gap: rs(8) }]}>
+                {onOpenSearch && (
+                  <Pressable
+                    style={[styles.circleBtn, { width: rs(38), height: rs(38), borderRadius: rs(19) }]}
+                    onPress={onOpenSearch}
+                    hitSlop={8}>
+                    <Search size={rs(18)} color={APP_COLORS.deepMaroon} />
+                  </Pressable>
+                )}
+                <Pressable
+                  style={[styles.circleBtn, { width: rs(38), height: rs(38), borderRadius: rs(19) }]}
+                  onPress={handleShare}
+                  hitSlop={8}>
+                  <Share2 size={rs(18)} color={APP_COLORS.deepMaroon} />
+                </Pressable>
+              </View>
             </View>
+
+            {/* Pagination Dots Overlaid at Bottom of Hero */}
+            {gallerySlides.length > 1 && (
+              <View pointerEvents="none" style={styles.dotsRow}>
+                {gallerySlides.map((slide, idx) => (
+                  <View
+                    key={slide.id}
+                    style={[styles.dot, idx === activeSlide && styles.dotActive]}
+                  />
+                ))}
+              </View>
+            )}
           </View>
 
           {/* Core Product Info Card */}
@@ -360,7 +494,7 @@ export function ProductDetailScreenView({
 
             <Text style={[styles.productTitle, { fontSize: rf(18) }]}>{name}</Text>
             <Text style={[styles.productSub, { fontSize: rf(12.5) }]}>
-              {altName} • Net quantity - {weight}
+              {altName !== name ? `${altName} • ` : ''}Net quantity - {weight}
             </Text>
 
             <View style={[styles.priceRow, { marginTop: rs(4) }]}>
@@ -384,12 +518,19 @@ export function ProductDetailScreenView({
 
             <Pressable
               style={[styles.brandRowBtn, { borderRadius: rs(12), padding: rs(10), marginTop: rs(4) }]}
-              onPress={onBack}>
-              <Text style={{ fontSize: rf(16) }}>{product.emoji}</Text>
+              onPress={() => setBrandListOpen(true)}>
+              <View style={{ width: rs(24), height: rs(24), borderRadius: rs(6), overflow: 'hidden' }}>
+                <ImageWithSkeleton
+                  uri={gallerySlides[0]?.imageUrl}
+                  fallbackEmoji={product.emoji}
+                  emojiSize={rf(15)}
+                  style={{ width: '100%', height: '100%' }}
+                />
+              </View>
               <Text style={[styles.brandRowText, { fontSize: rf(12.5) }]}>
                 {lang === 'ta'
-                  ? 'அனைத்து அண்ணாச்சி கடை பொருட்களையும் காண்க'
-                  : 'View all Anachi Kadai products'}
+                  ? `அனைத்து ${brandName} பொருட்களையும் காண்க`
+                  : `View all ${brandName} products`}
               </Text>
               <ChevronRight size={rs(16)} color={APP_COLORS.deepMaroon} />
             </Pressable>
@@ -421,7 +562,7 @@ export function ProductDetailScreenView({
 
             <View style={styles.infoRow}>
               <Text style={[styles.infoKey, { fontSize: rf(12) }]}>Brand</Text>
-              <Text style={[styles.infoVal, { fontSize: rf(12) }]}>Anachi Kadai Select</Text>
+              <Text style={[styles.infoVal, { fontSize: rf(12) }]}>{brandName}</Text>
             </View>
             <View style={styles.infoRow}>
               <Text style={[styles.infoKey, { fontSize: rf(12) }]}>Key Features</Text>
@@ -572,23 +713,49 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: APP_COLORS.ivory,
+    backgroundColor: APP_COLORS.deepMaroon,
   },
   topHeaderCompact: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(107, 18, 24, 0.12)',
+    borderBottomColor: 'rgba(255, 215, 0, 0.25)',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOpacity: 0.16,
+    shadowRadius: 5,
+    elevation: 5,
   },
-  circleBtn: {
-    backgroundColor: APP_COLORS.white,
+  compactCircleBtn: {
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(107, 18, 24, 0.12)',
+    borderColor: 'rgba(255, 215, 0, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  floatingTopBar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    zIndex: 5,
+  },
+  circleBtn: {
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderWidth: 1,
+    borderColor: 'rgba(107, 18, 24, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 2,
   },
   compactTitleWrap: {
     flex: 1,
@@ -603,7 +770,7 @@ const styles = StyleSheet.create({
   },
   compactName: {
     ...APP_FONT_STYLES.heading,
-    color: APP_COLORS.deepMaroon,
+    color: APP_COLORS.white,
   },
   compactPriceRow: {
     flexDirection: 'row',
@@ -611,11 +778,11 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   compactPrice: {
-    color: APP_COLORS.deepMaroon,
+    color: '#FACC15',
     fontWeight: '900',
   },
   compactMrp: {
-    color: APP_COLORS.textLightMuted,
+    color: APP_COLORS.amberSoft,
     textDecorationLine: 'line-through',
   },
   headerRightActions: {
@@ -624,49 +791,18 @@ const styles = StyleSheet.create({
   },
   heroBox: {
     backgroundColor: APP_COLORS.white,
-    alignItems: 'center',
-    justifyContent: 'center',
     position: 'relative',
-  },
-  heroSlide: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  slideTagPill: {
-    backgroundColor: 'rgba(107, 18, 24, 0.08)',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  slideTagText: {
-    color: APP_COLORS.deepMaroon,
-    fontWeight: '700',
-  },
-  vegDotBox: {
-    position: 'absolute',
-    zIndex: 2,
-    top: 14,
-    left: 16,
-    width: 18,
-    height: 18,
-    borderWidth: 1.5,
-    borderColor: '#16A34A',
-    borderRadius: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  vegDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#16A34A',
   },
   dotsRow: {
     position: 'absolute',
     bottom: 12,
+    alignSelf: 'center',
     flexDirection: 'row',
     gap: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
   },
   dot: {
     width: 6,
@@ -718,14 +854,14 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   greenPriceBadge: {
-    backgroundColor: '#166534',
+    backgroundColor: APP_COLORS.deepMaroon,
   },
   greenPriceText: {
-    color: '#FFFFFF',
+    color: APP_COLORS.gold,
     fontWeight: '900',
   },
   savingsInline: {
-    color: '#16A34A',
+    color: '#166534',
     fontWeight: '800',
   },
   mrpLine: {
@@ -837,13 +973,13 @@ const styles = StyleSheet.create({
   },
   miniWeightPill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: APP_COLORS.amberLight,
     paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 4,
   },
   miniWeightText: {
-    color: '#475569',
+    color: APP_COLORS.deepMaroon,
     fontWeight: '700',
   },
   miniTitle: {
@@ -857,7 +993,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   miniRatingText: {
-    color: '#475569',
+    color: APP_COLORS.textMuted,
     fontWeight: '700',
   },
   miniEtaText: {
@@ -865,7 +1001,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   miniDiscountText: {
-    color: '#2563EB',
+    color: '#166534',
     fontWeight: '800',
   },
   miniPriceRow: {
@@ -908,31 +1044,31 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   bottomOffBadge: {
-    backgroundColor: '#DBEAFE',
+    backgroundColor: APP_COLORS.amberLight,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
   },
   bottomOffText: {
-    color: '#1D4ED8',
+    color: APP_COLORS.deepMaroon,
     fontWeight: '800',
   },
   taxNote: {
     color: APP_COLORS.textLightMuted,
   },
   bottomAddBtn: {
-    backgroundColor: '#16A34A',
+    backgroundColor: APP_COLORS.deepMaroon,
     alignItems: 'center',
     justifyContent: 'center',
   },
   bottomAddBtnText: {
-    color: '#FFFFFF',
+    color: '#FFFDF7',
     fontWeight: '900',
   },
   bottomStepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#16A34A',
+    backgroundColor: APP_COLORS.deepMaroon,
   },
   bottomStepperSign: {
     color: '#FFFFFF',

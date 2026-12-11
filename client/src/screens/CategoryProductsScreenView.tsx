@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   BackHandler,
   Pressable,
   ScrollView,
@@ -26,54 +27,92 @@ import {
   PRICE_SLIDER_MAX,
   PRICE_SLIDER_MIN,
 } from '@/components/category/CategoryFiltersModal';
+import { FloatingCartBar } from '@/components/cart/FloatingCartBar';
+import { ImageWithSkeleton } from '@/components/ui/ImageWithSkeleton';
 import { APP_COLORS, APP_FONT_STYLES } from '@/constants/appTheme';
 import {
   AppLang,
   HOME_CATEGORIES,
-  UI_PRODUCTS,
   UiCategory,
   UiProduct,
 } from '@/data/nambaKadaiUiData';
 import { ProductDetailScreenView } from '@/screens/ProductDetailScreenView';
+import {
+  catalogApi,
+  mapApiCategoryToUiCategory,
+  mapApiProductToUiProduct,
+} from '@/services/apiClient';
 import { useResponsive } from '@/utils/responsive';
 
 interface CategoryProductsScreenViewProps {
   initialCategory?: UiCategory['target'];
+  initialCategorySlug?: string;
+  categories?: UiCategory[];
   lang?: AppLang;
   cart: Record<string, number>;
   onUpdateQty: (productId: string, delta: number) => void;
+  onOpenCart?: () => void;
   onOpenSearch?: () => void;
   onBack: () => void;
 }
 
-const SIDEBAR_ITEMS: Array<{
-  target: UiCategory['target'];
+const FALLBACK_SIDEBAR: Array<{
+  slug: string;
   en: string;
   ta: string;
   emoji: string;
+  imageUrl?: string;
   bg: string;
 }> = [
-  { target: 'bestseller', en: 'Top Picks', ta: 'சிறந்தவை', emoji: '⭐', bg: '#FEF3C7' },
+  { slug: 'all', en: 'Top Picks', ta: 'சிறந்தவை', emoji: '⭐', bg: '#FEF3C7' },
   ...HOME_CATEGORIES.filter((c) => c.target !== 'bestseller').map((c) => ({
-    target: c.target,
+    slug: c.slug || c.target,
     en: c.en,
     ta: c.ta,
     emoji: c.emoji,
+    imageUrl: c.imageUrl,
     bg: c.bg,
   })),
 ];
 
 export function CategoryProductsScreenView({
   initialCategory = 'bestseller',
+  initialCategorySlug,
+  categories: propCategories,
   lang = 'en',
   cart,
   onUpdateQty,
+  onOpenCart,
   onOpenSearch,
   onBack,
 }: CategoryProductsScreenViewProps) {
   const { rs, rf, wp } = useResponsive();
-  const [activeCategory, setActiveCategory] =
-    useState<UiCategory['target']>(initialCategory);
+  const resolvedInitialSlug =
+    initialCategorySlug ||
+    (initialCategory === 'bestseller'
+      ? 'all'
+      : initialCategory === 'vegfruits'
+        ? 'vegetables'
+        : initialCategory);
+
+  const [activeSlug, setActiveSlug] = useState<string>(resolvedInitialSlug);
+  const [sidebarCategories, setSidebarCategories] = useState(
+    propCategories && propCategories.length > 0
+      ? [
+          { slug: 'all', en: 'Top Picks', ta: 'சிறந்தவை', emoji: '⭐', bg: '#FEF3C7' },
+          ...propCategories.map((c) => ({
+            slug: c.slug || c.target,
+            en: c.en,
+            ta: c.ta,
+            emoji: c.emoji,
+            imageUrl: c.imageUrl,
+            bg: c.bg,
+          })),
+        ]
+      : FALLBACK_SIDEBAR
+  );
+  const [products, setProducts] = useState<UiProduct[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
   const [filters, setFilters] = useState<CategoryFilterState>(
     DEFAULT_CATEGORY_FILTERS
   );
@@ -90,16 +129,67 @@ export function CategoryProductsScreenView({
     return () => sub.remove();
   }, [onBack, selectedProduct]);
 
+  // Load categories from API if not passed from Home
+  useEffect(() => {
+    if (propCategories && propCategories.length > 0) return;
+    let active = true;
+    void catalogApi
+      .listCategories()
+      .then((cats) => {
+        if (!active || cats.length === 0) return;
+        const mapped = cats.map(mapApiCategoryToUiCategory);
+        setSidebarCategories([
+          { slug: 'all', en: 'Top Picks', ta: 'சிறந்தவை', emoji: '⭐', bg: '#FEF3C7' },
+          ...mapped.map((c) => ({
+            slug: c.slug || c.target,
+            en: c.en,
+            ta: c.ta,
+            emoji: c.emoji,
+            imageUrl: c.imageUrl,
+            bg: c.bg,
+          })),
+        ]);
+      })
+      .catch(() => {
+        // Keep fallback sidebar if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, [propCategories]);
+
+  // Fetch products whenever activeSlug changes
+  const fetchCategoryProducts = useCallback(async (slug: string) => {
+    setLoadingProducts(true);
+    try {
+      const result = await catalogApi.listProducts({
+        category: slug === 'all' ? undefined : slug,
+        limit: 100,
+      });
+      setProducts(result.products.map(mapApiProductToUiProduct));
+    } catch {
+      setProducts([]);
+    } finally {
+      setLoadingProducts(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchCategoryProducts(activeSlug);
+  }, [activeSlug, fetchCategoryProducts]);
+
   const activeCategoryMeta = useMemo(
     () =>
-      SIDEBAR_ITEMS.find((c) => c.target === activeCategory) ?? SIDEBAR_ITEMS[0],
-    [activeCategory]
+      sidebarCategories.find((c) => c.slug === activeSlug) ??
+      sidebarCategories[0],
+    [sidebarCategories, activeSlug]
   );
 
-  const categoryProducts = useMemo(() => {
-    const base = UI_PRODUCTS[activeCategory] || UI_PRODUCTS.bestseller;
-    return base.filter((item) => {
-      if (item.price < filters.minPrice || item.price > filters.maxPrice) return false;
+  const filteredProducts = useMemo(() => {
+    return products.filter((item) => {
+      if (item.price < filters.minPrice || item.price > filters.maxPrice) {
+        return false;
+      }
       if (filters.weights.length > 0) {
         const weightStr = `${item.weightEn} ${item.weightTa}`.toLowerCase();
         const matchesWeight = filters.weights.some((w) =>
@@ -109,13 +199,16 @@ export function CategoryProductsScreenView({
       }
       return true;
     });
-  }, [activeCategory, filters]);
+  }, [products, filters]);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (filters.types.length > 0) count += 1;
     if (filters.brands.length > 0) count += 1;
-    if (filters.minPrice > PRICE_SLIDER_MIN || filters.maxPrice < PRICE_SLIDER_MAX) {
+    if (
+      filters.minPrice > PRICE_SLIDER_MIN ||
+      filters.maxPrice < PRICE_SLIDER_MAX
+    ) {
       count += 1;
     }
     if (filters.weights.length > 0) count += 1;
@@ -149,11 +242,11 @@ export function CategoryProductsScreenView({
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
       <View style={styles.container}>
         {/* Top Header */}
-        <View style={[styles.topHeader, { paddingHorizontal: wp(3.5), paddingVertical: rs(10) }]}>
+        <View style={[styles.topHeader, { paddingHorizontal: wp(3.5), paddingVertical: rs(12) }]}>
           <Pressable
             style={[styles.circleBtn, { width: rs(36), height: rs(36), borderRadius: rs(18) }]}
             onPress={onBack}>
-            <ChevronLeft size={rs(20)} color={APP_COLORS.deepMaroon} />
+            <ChevronLeft size={rs(20)} color={APP_COLORS.white} />
           </Pressable>
 
           <View style={{ flex: 1 }}>
@@ -161,7 +254,7 @@ export function CategoryProductsScreenView({
               {categoryTitle}
             </Text>
             <View style={styles.etaSubRow}>
-              <Zap size={rs(11)} color="#7C3AED" fill="#7C3AED" />
+              <Zap size={rs(11)} color="#FACC15" fill="#FACC15" />
               <Text style={[styles.etaText, { fontSize: rf(11) }]}>11 mins</Text>
               <Text style={[styles.addressText, { fontSize: rf(11) }]} numberOfLines={1}>
                 • {lang === 'ta' ? 'பெருங்குடி, சென்னை' : 'Perungudi, Chennai'}
@@ -173,7 +266,7 @@ export function CategoryProductsScreenView({
             <Pressable
               style={[styles.circleBtn, { width: rs(36), height: rs(36), borderRadius: rs(18) }]}
               onPress={onOpenSearch}>
-              <Search size={rs(18)} color={APP_COLORS.deepMaroon} />
+              <Search size={rs(18)} color={APP_COLORS.white} />
             </Pressable>
           )}
         </View>
@@ -185,11 +278,11 @@ export function CategoryProductsScreenView({
               {lang === 'ta' ? 'முகப்பு' : 'Home'}
             </Text>
           </Pressable>
-          <ChevronRight size={rs(13)} color="#94A3B8" />
+          <ChevronRight size={rs(13)} color={APP_COLORS.textLightMuted} />
           <Text style={[styles.breadcrumbLink, { fontSize: rf(11.5) }]}>
             {lang === 'ta' ? 'பிரிவுகள்' : 'Categories'}
           </Text>
-          <ChevronRight size={rs(13)} color="#94A3B8" />
+          <ChevronRight size={rs(13)} color={APP_COLORS.textLightMuted} />
           <Text style={[styles.breadcrumbActive, { fontSize: rf(11.5) }]} numberOfLines={1}>
             {categoryTitle}
           </Text>
@@ -197,23 +290,22 @@ export function CategoryProductsScreenView({
 
         {/* Split Pane: Left Subcategory Rail + Right Filter/Products */}
         <View style={styles.splitMain}>
-          {/* Left Vertical Sidebar (fixed width wrapper so ScrollView doesn't flex-expand) */}
           <View style={[styles.leftRailWrap, { width: rs(78) }]}>
             <ScrollView
               style={styles.leftRail}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ paddingVertical: rs(8), gap: rs(6) }}>
-              {SIDEBAR_ITEMS.map((cat) => {
-                const isSelected = cat.target === activeCategory;
+              {sidebarCategories.map((cat) => {
+                const isSelected = cat.slug === activeSlug;
                 return (
                   <Pressable
-                    key={cat.target}
+                    key={cat.slug}
                     style={[
                       styles.railItem,
                       isSelected && styles.railItemActive,
                       { paddingVertical: rs(8), paddingHorizontal: rs(6) },
                     ]}
-                    onPress={() => setActiveCategory(cat.target)}>
+                    onPress={() => setActiveSlug(cat.slug)}>
                     <View
                       style={[
                         styles.railIconBox,
@@ -222,10 +314,16 @@ export function CategoryProductsScreenView({
                           height: rs(44),
                           borderRadius: rs(12),
                           backgroundColor: cat.bg,
+                          overflow: 'hidden',
                         },
                         isSelected && styles.railIconBoxActive,
                       ]}>
-                      <Text style={{ fontSize: rf(21) }}>{cat.emoji}</Text>
+                      <ImageWithSkeleton
+                        uri={cat.imageUrl}
+                        fallbackEmoji={cat.emoji}
+                        emojiSize={rf(21)}
+                        style={{ width: '100%', height: '100%' }}
+                      />
                     </View>
                     <Text
                       style={[
@@ -317,11 +415,20 @@ export function CategoryProductsScreenView({
                     : 'Delivered fresh in 11 mins from Anachi Kadai'}
                 </Text>
               </View>
-              <Text style={{ fontSize: rf(30) }}>{activeCategoryMeta.emoji}</Text>
+              <Text style={{ fontSize: rf(28) }}>{activeCategoryMeta.emoji}</Text>
             </View>
 
-            {/* 2-Column Product Grid */}
-            {categoryProducts.length === 0 ? (
+            {/* Loader between API calls OR 2-Column Product Grid */}
+            {loadingProducts ? (
+              <View style={[styles.loaderBox, { paddingVertical: rs(40), gap: rs(10) }]}>
+                <ActivityIndicator size="large" color={APP_COLORS.deepMaroon} />
+                <Text style={[styles.loaderText, { fontSize: rf(12.5) }]}>
+                  {lang === 'ta'
+                    ? 'பொருட்கள் ஏற்றப்படுகின்றன...'
+                    : 'Loading category products...'}
+                </Text>
+              </View>
+            ) : filteredProducts.length === 0 ? (
               <View style={[styles.emptyBox, { padding: rs(20), borderRadius: rs(14) }]}>
                 <Text style={[styles.emptyText, { fontSize: rf(13) }]}>
                   No products match the selected filters.
@@ -336,7 +443,7 @@ export function CategoryProductsScreenView({
               </View>
             ) : (
               <View style={styles.grid}>
-                {categoryProducts.map((item) => {
+                {filteredProducts.map((item) => {
                   const qty = cart[item.id] || 0;
                   const name = lang === 'ta' ? item.ta : item.en;
                   const weight = lang === 'ta' ? item.weightTa : item.weightEn;
@@ -347,16 +454,21 @@ export function CategoryProductsScreenView({
                       key={item.id}
                       style={[styles.productCard, { width: '48.2%', borderRadius: rs(14), padding: rs(8) }]}
                       onPress={() => setSelectedProduct(item)}>
-                      <View style={[styles.productThumb, { height: rs(96), borderRadius: rs(12) }]}>
-                        <Text style={{ fontSize: rf(42) }}>{item.emoji}</Text>
+                      <View style={[styles.productThumb, { height: rs(96), borderRadius: rs(12), overflow: 'hidden' }]}>
+                        <ImageWithSkeleton
+                          uri={item.imageUrl}
+                          fallbackEmoji={item.emoji}
+                          emojiSize={rf(40)}
+                          style={{ width: '100%', height: '100%' }}
+                        />
                         {qty === 0 ? (
                           <Pressable
-                            style={[styles.addBtn, { paddingHorizontal: rs(12), paddingVertical: rs(5), borderRadius: rs(8) }]}
+                            style={[styles.addBtn, { paddingHorizontal: rs(10), paddingVertical: rs(5), borderRadius: rs(8) }]}
                             onPress={(e) => {
                               e.stopPropagation();
                               onUpdateQty(item.id, 1);
                             }}>
-                            <Text style={[styles.addBtnText, { fontSize: rf(11) }]}>
+                            <Text style={[styles.addBtnText, { fontSize: rf(11) }]} numberOfLines={1}>
                               {lang === 'ta' ? 'சேர்' : 'ADD'}
                             </Text>
                           </Pressable>
@@ -425,11 +537,20 @@ export function CategoryProductsScreenView({
           visible={filterModalVisible}
           initialTab={filterInitialTab}
           filters={filters}
-          matchingCount={categoryProducts.length}
+          matchingCount={filteredProducts.length}
           onChangeFilters={setFilters}
           onClearAll={() => setFilters(DEFAULT_CATEGORY_FILTERS)}
           onClose={() => setFilterModalVisible(false)}
         />
+
+        {onOpenCart && (
+          <FloatingCartBar
+            cart={cart}
+            lang={lang}
+            bottomOffset={rs(14)}
+            onPressCart={onOpenCart}
+          />
+        )}
       </View>
     </SafeAreaView>
   );
@@ -438,30 +559,28 @@ export function CategoryProductsScreenView({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: APP_COLORS.white,
+    backgroundColor: APP_COLORS.deepMaroon,
   },
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: APP_COLORS.ivory,
   },
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    backgroundColor: APP_COLORS.deepMaroon,
   },
   circleBtn: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: 'rgba(255, 215, 0, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
     ...APP_FONT_STYLES.heading,
-    color: APP_COLORS.deepMaroon,
+    color: APP_COLORS.white,
   },
   etaSubRow: {
     flexDirection: 'row',
@@ -470,11 +589,11 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   etaText: {
-    color: '#7C3AED',
+    color: '#FACC15',
     fontWeight: '800',
   },
   addressText: {
-    color: APP_COLORS.textMuted,
+    color: APP_COLORS.amberSoft,
     fontWeight: '600',
     flex: 1,
   },
@@ -482,12 +601,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FEF9E7',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: 'rgba(107, 18, 24, 0.12)',
   },
   breadcrumbLink: {
-    color: '#64748B',
+    color: APP_COLORS.textMuted,
     fontWeight: '600',
   },
   breadcrumbActive: {
@@ -503,8 +622,8 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     flexGrow: 0,
     borderRightWidth: 1,
-    borderRightColor: '#E2E8F0',
-    backgroundColor: '#FAFAFA',
+    borderRightColor: 'rgba(107, 18, 24, 0.12)',
+    backgroundColor: '#FFF9EC',
   },
   leftRail: {
     flex: 1,
@@ -527,7 +646,7 @@ const styles = StyleSheet.create({
     borderColor: APP_COLORS.deepMaroon,
   },
   railLabel: {
-    color: '#475569',
+    color: APP_COLORS.textMuted,
     fontWeight: '600',
     textAlign: 'center',
   },
@@ -586,11 +705,19 @@ const styles = StyleSheet.create({
     color: APP_COLORS.textMuted,
     fontWeight: '600',
   },
+  loaderBox: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loaderText: {
+    color: APP_COLORS.deepMaroon,
+    fontWeight: '700',
+  },
   emptyBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: APP_COLORS.white,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: 'rgba(107, 18, 24, 0.14)',
   },
   emptyText: {
     color: APP_COLORS.textMuted,
@@ -610,9 +737,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   productCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: APP_COLORS.white,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: 'rgba(107, 18, 24, 0.12)',
   },
   productThumb: {
     backgroundColor: '#FEF9E7',
@@ -657,7 +784,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   mrpText: {
-    color: '#94A3B8',
+    color: APP_COLORS.textLightMuted,
     textDecorationLine: 'line-through',
     fontWeight: '600',
   },
@@ -671,7 +798,7 @@ const styles = StyleSheet.create({
     minHeight: 32,
   },
   productWeight: {
-    color: '#64748B',
+    color: APP_COLORS.textMuted,
     fontWeight: '600',
   },
   ratingRow: {
@@ -680,7 +807,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   ratingVal: {
-    color: '#64748B',
+    color: APP_COLORS.textMuted,
     fontWeight: '600',
   },
 });

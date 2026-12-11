@@ -18,8 +18,13 @@ export default function OtpRoute() {
       phone={phone}
       initialLang={lang}
       onBack={() => router.back()}
-      onVerified={async () => {
-        await saveSession({ phone, lang });
+      onVerified={async (payload) => {
+        await saveSession({
+          phone,
+          lang: payload?.customer?.preferredLang ?? lang,
+          token: payload?.token,
+          customer: payload?.customer,
+        });
         router.dismissAll();
         router.replace({ pathname: '/home', params: { loginSuccess: '1' } });
       }}

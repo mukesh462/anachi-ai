@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   BackHandler,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,18 +10,26 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
+  Globe,
   MapPin,
   MessageSquare,
   ShoppingBag,
   User,
   UserCircle,
-  Wallet,
 } from 'lucide-react-native';
 
+import { FullPageLoader } from '@/components/ui/FullPageLoader';
 import { APP_COLORS, APP_FONT_STYLES } from '@/constants/appTheme';
+import { useAuthSession } from '@/context/AuthSessionContext';
 import { AppLang } from '@/data/nambaKadaiUiData';
+import { AddressesScreenView } from '@/screens/AddressesScreenView';
+import { EditProfileScreenView } from '@/screens/EditProfileScreenView';
+import { CustomerOrderRecord } from '@/screens/OrderDetailsScreenView';
+import { OrdersScreenView } from '@/screens/OrdersScreenView';
+import { customerApi } from '@/services/apiClient';
 import { useResponsive } from '@/utils/responsive';
 
 interface ProfileScreenViewProps {
@@ -30,7 +39,10 @@ interface ProfileScreenViewProps {
   onBack: () => void;
   onLogout?: () => void;
   onPressOrders?: () => void;
+  onOrderAgainItems?: (items: CustomerOrderRecord['items']) => void;
 }
+
+type ProfileSubScreen = 'settings' | 'orders' | 'addresses' | 'editProfile';
 
 export function ProfileScreenView({
   lang = 'en',
@@ -39,20 +51,67 @@ export function ProfileScreenView({
   onBack,
   onLogout,
   onPressOrders,
+  onOrderAgainItems,
 }: ProfileScreenViewProps) {
   const { rs, rf, wp } = useResponsive();
+  const { session, setLanguage, updateCustomerProfile } = useAuthSession();
+  const [subScreen, setSubScreen] = useState<ProfileSubScreen>('settings');
+  const [profileName, setProfileName] = useState(
+    session?.customer?.name?.trim() ||
+      userName?.trim() ||
+      (lang === 'ta' ? 'பயனர்' : 'User')
+  );
+  const [profileEmail, setProfileEmail] = useState(
+    session?.customer?.email || ''
+  );
+  const [loadingProfile, setLoadingProfile] = useState(false);
+  const [langModalVisible, setLangModalVisible] = useState(false);
+  const [savingLang, setSavingLang] = useState(false);
   const [infoBanner, setInfoBanner] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!session?.token) return;
+    let active = true;
+    setLoadingProfile(true);
+    customerApi
+      .getProfile()
+      .then(({ customer }) => {
+        if (!active) return;
+        setProfileName(
+          customer.name?.trim() || (lang === 'ta' ? 'பயனர்' : 'User')
+        );
+        setProfileEmail(customer.email || '');
+      })
+      .catch(() => {
+        // Keep session values if offline
+      })
+      .finally(() => {
+        if (active) setLoadingProfile(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [lang, session?.token]);
+
+  useEffect(() => {
+    if (session?.customer?.name) {
+      setProfileName(session.customer.name);
+    }
+    if (session?.customer?.email !== undefined) {
+      setProfileEmail(session.customer.email || '');
+    }
+  }, [session?.customer?.email, session?.customer?.name]);
+
+  useEffect(() => {
+    if (subScreen !== 'settings') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       onBack();
       return true;
     });
     return () => sub.remove();
-  }, [onBack]);
+  }, [onBack, subScreen]);
 
-  const displayName =
-    userName?.trim() || (lang === 'ta' ? 'முகேஷ்' : 'Mukesh');
+  const displayName = profileName;
   const displayPhone = phone?.trim()
     ? `+91 ${phone.replace(/^\+91\s*/, '')}`
     : '+91 9876543210';
@@ -61,19 +120,66 @@ export function ProfileScreenView({
     setInfoBanner(msg);
   };
 
+  if (subScreen === 'orders') {
+    return (
+      <OrdersScreenView
+        lang={lang}
+        onBack={() => setSubScreen('settings')}
+        onOrderAgainItems={onOrderAgainItems}
+      />
+    );
+  }
+
+  if (subScreen === 'addresses') {
+    return (
+      <AddressesScreenView
+        lang={lang}
+        userName={displayName}
+        phone={phone}
+        onBack={() => setSubScreen('settings')}
+      />
+    );
+  }
+
+  if (subScreen === 'editProfile') {
+    return (
+      <EditProfileScreenView
+        lang={lang}
+        initialName={displayName}
+        phone={phone}
+        initialEmail={profileEmail}
+        onSaveProfile={(nextName, nextEmail) => {
+          setProfileName(nextName);
+          setProfileEmail(nextEmail);
+          void updateCustomerProfile({ name: nextName, email: nextEmail }).catch(
+            (err) => console.warn('Failed to sync profile update:', err)
+          );
+        }}
+        onDeleteAccount={() => {
+          void (async () => {
+            if (session?.token) {
+              try {
+                await customerApi.deleteAccount();
+              } catch (err) {
+                console.warn('Failed to delete account on server:', err);
+              }
+            }
+            setSubScreen('settings');
+            onLogout?.();
+          })();
+        }}
+        onBack={() => setSubScreen('settings')}
+      />
+    );
+  }
+
   const menuItems = [
     {
       id: 'orders',
       label: lang === 'ta' ? 'எனது ஆர்டர்கள்' : 'Orders',
       icon: ShoppingBag,
       onPress: () =>
-        onPressOrders
-          ? onPressOrders()
-          : showNotice(
-              lang === 'ta'
-                ? 'சமீபத்திய ஆர்டர் #NK1042 • வழங்கப்பட்டது'
-                : 'Recent Order #NK1042 • Delivered'
-            ),
+        onPressOrders ? onPressOrders() : setSubScreen('orders'),
     },
     {
       id: 'support',
@@ -90,19 +196,20 @@ export function ProfileScreenView({
       id: 'addresses',
       label: lang === 'ta' ? 'சேமிக்கப்பட்ட முகவரிகள்' : 'Saved Addresses',
       icon: MapPin,
-      onPress: () =>
-        showNotice(
-          lang === 'ta'
-            ? 'வீடு: பெருங்குடி, சென்னை - 600096'
-            : 'Home: Perungudi, Chennai - 600096'
-        ),
+      onPress: () => setSubScreen('addresses'),
+    },
+    {
+      id: 'language',
+      label: lang === 'ta' ? 'மொழி (Language)' : 'Language',
+      valueLabel: lang === 'ta' ? 'தமிழ்' : 'English',
+      icon: Globe,
+      onPress: () => setLangModalVisible(true),
     },
     {
       id: 'profile',
       label: lang === 'ta' ? 'சுயவிவரம்' : 'Profile',
       icon: UserCircle,
-      onPress: () =>
-        showNotice(`${displayName} • ${displayPhone}`),
+      onPress: () => setSubScreen('editProfile'),
     },
   ];
 
@@ -112,11 +219,11 @@ export function ProfileScreenView({
         {/* Top Bar */}
         <View style={[styles.topBar, { paddingHorizontal: wp(4), paddingVertical: rs(12) }]}>
           <Pressable
-            style={styles.backBtn}
+            style={[styles.backBtn, { width: rs(36), height: rs(36), borderRadius: rs(18) }]}
             onPress={onBack}
             hitSlop={8}
             accessibilityLabel="Back">
-            <ChevronLeft size={rs(22)} color={APP_COLORS.deepMaroon} />
+            <ChevronLeft size={rs(20)} color={APP_COLORS.white} />
           </Pressable>
           <Text style={[styles.topTitle, { fontSize: rf(17) }]}>
             {lang === 'ta' ? 'அமைப்புகள்' : 'Settings'}
@@ -150,56 +257,6 @@ export function ProfileScreenView({
             </View>
           </View>
 
-          {/* Anachi Cash & Gift Card */}
-          <View style={[styles.walletCard, { borderRadius: rs(16), padding: rs(14), gap: rs(12) }]}>
-            <Pressable
-              style={styles.walletTopRow}
-              onPress={() =>
-                showNotice(
-                  lang === 'ta'
-                    ? 'அண்ணாச்சி கேஷ் இருப்பு: ₹0'
-                    : 'Anachi Cash Balance: ₹0'
-                )
-              }>
-              <View style={[styles.walletIconBox, { width: rs(28), height: rs(28), borderRadius: rs(8) }]}>
-                <Wallet size={rs(16)} color="#FFFDF7" />
-              </View>
-              <Text style={[styles.walletTitle, { fontSize: rf(14) }]}>
-                {lang === 'ta'
-                  ? 'அண்ணாச்சி கேஷ் & கிப்ட் கார்டு'
-                  : 'Anachi Cash & Gift Card'}
-              </Text>
-              <ChevronRight size={rs(18)} color={APP_COLORS.deepMaroon} />
-            </Pressable>
-
-            <View style={styles.dashedLine} />
-
-            <View style={styles.walletBottomRow}>
-              <Text style={[styles.balanceText, { fontSize: rf(13) }]}>
-                {lang === 'ta' ? 'இருப்பு: ' : 'Available Balance: '}
-                <Text style={styles.balanceAmount}>₹0</Text>
-              </Text>
-
-              <Pressable
-                style={({ pressed }) => [
-                  styles.addBalanceBtn,
-                  { paddingHorizontal: rs(14), paddingVertical: rs(9), borderRadius: rs(10) },
-                  pressed && { opacity: 0.85 },
-                ]}
-                onPress={() =>
-                  showNotice(
-                    lang === 'ta'
-                      ? 'விரைவில் வாலட் சேவை இணைக்கப்படும்!'
-                      : 'Wallet top-up will be available soon!'
-                  )
-                }>
-                <Text style={[styles.addBalanceText, { fontSize: rf(12.5) }]}>
-                  {lang === 'ta' ? 'சேர்க்கவும்' : 'Add Balance'}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-
           {Boolean(infoBanner) && (
             <View style={[styles.noticePill, { borderRadius: rs(12), padding: rs(12) }]}>
               <Text style={[styles.noticeText, { fontSize: rf(12.5) }]}>
@@ -225,6 +282,11 @@ export function ProfileScreenView({
                   <Text style={[styles.menuLabel, { fontSize: rf(14.5) }]}>
                     {item.label}
                   </Text>
+                  {'valueLabel' in item && item.valueLabel ? (
+                    <Text style={[styles.menuValueLabel, { fontSize: rf(12.5) }]}>
+                      {item.valueLabel}
+                    </Text>
+                  ) : null}
                   <ChevronRight size={rs(18)} color={APP_COLORS.deepMaroon} />
                 </Pressable>
               );
@@ -250,7 +312,90 @@ export function ProfileScreenView({
             </Text>
           </View>
         </ScrollView>
+
+        {(loadingProfile || savingLang) && (
+          <FullPageLoader
+            overlay
+            message={
+              savingLang
+                ? lang === 'ta'
+                  ? 'மொழி மாற்றப்படுகிறது...'
+                  : 'Updating language...'
+                : lang === 'ta'
+                  ? 'சுயவிவரம் ஏற்றப்படுகிறது...'
+                  : 'Loading profile...'
+            }
+          />
+        )}
       </View>
+
+      {/* Language Selector Modal */}
+      <Modal
+        visible={langModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setLangModalVisible(false)}>
+        <Pressable
+          style={styles.modalBackdrop}
+          onPress={() => setLangModalVisible(false)}>
+          <Pressable
+            style={[
+              styles.langCard,
+              { width: wp(86), borderRadius: rs(20), padding: rs(18), gap: rs(12) },
+            ]}
+            onPress={(e) => e.stopPropagation()}>
+            <Text style={[styles.langTitle, { fontSize: rf(16.5) }]}>
+              {lang === 'ta' ? 'மொழியைத் தேர்ந்தெடுக்கவும்' : 'Select Language'}
+            </Text>
+
+            {(
+              [
+                { code: 'en' as const, label: 'English', sub: 'Default Store Language' },
+                { code: 'ta' as const, label: 'தமிழ் (Tamil)', sub: 'தமிழ் இடைமுகம்' },
+              ] as const
+            ).map((opt) => {
+              const selected = lang === opt.code;
+              return (
+                <Pressable
+                  key={opt.code}
+                  style={[
+                    styles.langOption,
+                    selected && styles.langOptionActive,
+                    { borderRadius: rs(14), padding: rs(14) },
+                  ]}
+                  onPress={async () => {
+                    setLangModalVisible(false);
+                    if (opt.code === lang) return;
+                    setSavingLang(true);
+                    try {
+                      await setLanguage(opt.code);
+                    } finally {
+                      setSavingLang(false);
+                    }
+                  }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.langOptionLabel, { fontSize: rf(14.5) }]}>
+                      {opt.label}
+                    </Text>
+                    <Text style={[styles.langOptionSub, { fontSize: rf(11.5) }]}>
+                      {opt.sub}
+                    </Text>
+                  </View>
+                  {selected && (
+                    <View
+                      style={[
+                        styles.langCheck,
+                        { width: rs(26), height: rs(26), borderRadius: rs(13) },
+                      ]}>
+                      <Check size={rs(15)} color="#FACC15" />
+                    </View>
+                  )}
+                </Pressable>
+              );
+            })}
+          </Pressable>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -258,26 +403,30 @@ export function ProfileScreenView({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: APP_COLORS.white,
+    backgroundColor: APP_COLORS.deepMaroon,
   },
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: APP_COLORS.ivory,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    backgroundColor: '#FFFFFF',
+    gap: 12,
+    backgroundColor: APP_COLORS.deepMaroon,
+    borderBottomLeftRadius: 18,
+    borderBottomRightRadius: 18,
   },
   backBtn: {
-    padding: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 215, 0, 0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   topTitle: {
     ...APP_FONT_STYLES.heading,
-    color: APP_COLORS.deepMaroon,
+    color: APP_COLORS.white,
   },
   userRow: {
     flexDirection: 'row',
@@ -295,53 +444,8 @@ const styles = StyleSheet.create({
     color: APP_COLORS.deepMaroon,
   },
   userPhone: {
-    color: '#64748B',
+    color: APP_COLORS.textMuted,
     fontWeight: '600',
-  },
-  walletCard: {
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  walletTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  walletIconBox: {
-    backgroundColor: APP_COLORS.deepMaroon,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  walletTitle: {
-    flex: 1,
-    color: APP_COLORS.deepMaroon,
-    fontWeight: '800',
-  },
-  dashedLine: {
-    borderBottomWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: '#CBD5E1',
-  },
-  walletBottomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  balanceText: {
-    color: '#64748B',
-    fontWeight: '600',
-  },
-  balanceAmount: {
-    color: APP_COLORS.deepMaroon,
-    fontWeight: '900',
-  },
-  addBalanceBtn: {
-    backgroundColor: '#0F172A',
-  },
-  addBalanceText: {
-    color: '#FFFFFF',
-    fontWeight: '800',
   },
   noticePill: {
     backgroundColor: '#FEF3C7',
@@ -354,20 +458,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   menuList: {
-    borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    backgroundColor: APP_COLORS.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(107, 18, 24, 0.12)',
+    paddingHorizontal: 14,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: 'rgba(107, 18, 24, 0.08)',
   },
   menuLabel: {
     flex: 1,
-    color: '#1E293B',
-    fontWeight: '600',
+    color: APP_COLORS.deepMaroon,
+    fontWeight: '700',
+  },
+  menuValueLabel: {
+    color: APP_COLORS.textMuted,
+    fontWeight: '700',
   },
   footerSection: {
     alignItems: 'center',
@@ -375,15 +486,56 @@ const styles = StyleSheet.create({
   logoutBtn: {
     borderWidth: 1.5,
     borderColor: 'rgba(220, 38, 38, 0.35)',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: APP_COLORS.white,
   },
   logoutText: {
     color: '#DC2626',
     fontWeight: '800',
   },
   watermark: {
-    color: '#CBD5E1',
+    color: 'rgba(107, 18, 24, 0.22)',
     fontWeight: '900',
     letterSpacing: 0.5,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  langCard: {
+    backgroundColor: APP_COLORS.ivory,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 215, 0, 0.5)',
+  },
+  langTitle: {
+    ...APP_FONT_STYLES.heading,
+    color: APP_COLORS.deepMaroon,
+  },
+  langOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: APP_COLORS.white,
+    borderWidth: 1,
+    borderColor: 'rgba(107, 18, 24, 0.14)',
+  },
+  langOptionActive: {
+    borderWidth: 1.5,
+    borderColor: APP_COLORS.deepMaroon,
+    backgroundColor: '#FEF9E7',
+  },
+  langOptionLabel: {
+    ...APP_FONT_STYLES.heading,
+    color: APP_COLORS.deepMaroon,
+  },
+  langOptionSub: {
+    color: APP_COLORS.textMuted,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  langCheck: {
+    backgroundColor: APP_COLORS.deepMaroon,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -17,7 +17,8 @@
       "infoPlist": {
         "NSSpeechRecognitionUsageDescription": "Allow $(PRODUCT_NAME) to use speech recognition.",
         "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use the microphone."
-      }
+      },
+      "bundleIdentifier": "nambakadai.com"
     },
     "android": {
       "adaptiveIcon": {
@@ -55,7 +56,9 @@
         }
       ],
       "expo-audio",
-      "@mykin-ai/expo-audio-stream"
+      "@mykin-ai/expo-audio-stream",
+      "@maplibre/maplibre-react-native",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

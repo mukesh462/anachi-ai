@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
+  BackHandler,
   Image,
   Pressable,
   ScrollView,
@@ -11,24 +13,30 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, Mic, X } from 'lucide-react-native';
 
+import { FloatingCartBar } from '@/components/cart/FloatingCartBar';
+import { ImageWithSkeleton } from '@/components/ui/ImageWithSkeleton';
 import {
   APP_COLORS,
   APP_FONT_STYLES,
   APP_RADII,
 } from '@/constants/appTheme';
 import {
-  ALL_UI_PRODUCTS,
   AppLang,
   UI_TRANSLATIONS,
   UiProduct,
 } from '@/data/nambaKadaiUiData';
+import { useStore } from '@/context/StoreContext';
+import { ProductDetailScreenView } from '@/screens/ProductDetailScreenView';
 import { SearchResultsScreenView } from '@/screens/SearchResultsScreenView';
+import { catalogApi, mapApiProductToUiProduct as mapCatalogApiProduct } from '@/services/apiClient';
+import { mapApiProductToUiProduct } from '@/utils/catalogMapper';
 import { useResponsive } from '@/utils/responsive';
 
 interface SearchScreenViewProps {
   lang?: AppLang;
   cart: Record<string, number>;
   onUpdateQty: (productId: string, delta: number) => void;
+  onOpenCart?: () => void;
   onBack: () => void;
   onAskAnachiAi?: () => void;
 }
@@ -66,12 +74,14 @@ export function SearchScreenView({
   lang = 'en',
   cart,
   onUpdateQty,
+  onOpenCart,
   onBack,
   onAskAnachiAi,
 }: SearchScreenViewProps) {
   const { rs, rf, wp } = useResponsive();
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<UiProduct | null>(null);
 
   const t = UI_TRANSLATIONS[lang];
 
@@ -83,15 +93,81 @@ export function SearchScreenView({
     [lang]
   );
 
-  const popularPicks = useMemo(() => ALL_UI_PRODUCTS.slice(0, 6), []);
+  const { uiProducts: allProducts } = useStore();
 
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return ALL_UI_PRODUCTS.filter(
-      (p) => p.ta.toLowerCase().includes(q) || p.en.toLowerCase().includes(q)
-    );
-  }, [query]);
+  const [popularPicks, setPopularPicks] = useState<UiProduct[]>(() =>
+    allProducts.slice(0, 6)
+  );
+  const [matches, setMatches] = useState<UiProduct[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+
+  useEffect(() => {
+    if (submittedQuery !== null || selectedProduct) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onBack();
+      return true;
+    });
+    return () => sub.remove();
+  }, [onBack, selectedProduct, submittedQuery]);
+
+  useEffect(() => {
+    let active = true;
+    catalogApi
+      .listProducts({ inStock: true, limit: 6 })
+      .then((res) => {
+        if (!active) return;
+        if (res.products.length > 0) {
+          setPopularPicks(res.products.map(mapCatalogApiProduct));
+        }
+      })
+      .catch(() => {
+        if (active) setPopularPicks(allProducts.slice(0, 6));
+      });
+    return () => {
+      active = false;
+    };
+  }, [allProducts]);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setMatches([]);
+      setIsSearching(false);
+      return;
+    }
+
+    let active = true;
+    setIsSearching(true);
+    const timer = setTimeout(() => {
+      catalogApi
+        .listProducts({ search: trimmed, limit: 8 })
+        .then((res) => {
+          if (!active) return;
+          setMatches(res.products.map(mapCatalogApiProduct));
+        })
+        .catch(() => {
+          if (!active) return;
+          const lowerQ = trimmed.toLowerCase();
+          setMatches(
+            allProducts.filter(
+              (p) =>
+                p.ta.toLowerCase().includes(lowerQ) ||
+                p.en.toLowerCase().includes(lowerQ) ||
+                (p.brand && p.brand.toLowerCase().includes(lowerQ)) ||
+                (p.categorySlug && p.categorySlug.toLowerCase().includes(lowerQ))
+            )
+          );
+        })
+        .finally(() => {
+          if (active) setIsSearching(false);
+        });
+    }, 220);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [allProducts, query]);
 
   const renderGridCard = (item: UiProduct) => {
     const qty = cart[item.id] || 0;
@@ -99,15 +175,21 @@ export function SearchScreenView({
     const weight = lang === 'ta' ? item.weightTa : item.weightEn;
 
     return (
-      <View
+      <Pressable
         key={item.id}
-        style={[styles.gridCard, { borderRadius: rs(14), padding: rs(8) }]}>
+        style={[styles.gridCard, { borderRadius: rs(14), padding: rs(8) }]}
+        onPress={() => setSelectedProduct(item)}>
         <View
           style={[
             styles.gridEmojiBox,
-            { height: rs(50), borderRadius: rs(10), marginBottom: rs(6) },
+            { height: rs(50), borderRadius: rs(10), marginBottom: rs(6), overflow: 'hidden' },
           ]}>
-          <Text style={{ fontSize: rf(24) }}>{item.emoji}</Text>
+          <ImageWithSkeleton
+            uri={item.imageUrl}
+            fallbackEmoji={item.emoji}
+            emojiSize={rf(24)}
+            style={{ width: '100%', height: '100%' }}
+          />
         </View>
 
         <Text
@@ -132,7 +214,10 @@ export function SearchScreenView({
               styles.gridAddBtn,
               { paddingVertical: rs(5), borderRadius: rs(8), marginTop: rs(6) },
             ]}
-            onPress={() => onUpdateQty(item.id, 1)}>
+            onPress={(e) => {
+              e.stopPropagation();
+              onUpdateQty(item.id, 1);
+            }}>
             <Text style={[styles.gridAddText, { fontSize: rf(9.5) }]}>
               {lang === 'ta' ? '+ சேர்' : '+ ADD'}
             </Text>
@@ -143,7 +228,11 @@ export function SearchScreenView({
               styles.gridStepper,
               { paddingVertical: rs(4), borderRadius: rs(8), marginTop: rs(6) },
             ]}>
-            <Pressable onPress={() => onUpdateQty(item.id, -1)}>
+            <Pressable
+              onPress={(e) => {
+                e.stopPropagation();
+                onUpdateQty(item.id, -1);
+              }}>
               <Text style={[styles.gridStepperText, { fontSize: rf(11) }]}>
                 -
               </Text>
@@ -151,35 +240,24 @@ export function SearchScreenView({
             <Text style={[styles.gridStepperText, { fontSize: rf(10.5) }]}>
               {qty}
             </Text>
-            <Pressable onPress={() => onUpdateQty(item.id, 1)}>
+            <Pressable
+              onPress={(e) => {
+                e.stopPropagation();
+                onUpdateQty(item.id, 1);
+              }}>
               <Text style={[styles.gridStepperText, { fontSize: rf(11) }]}>
                 +
               </Text>
             </Pressable>
           </View>
         )}
-      </View>
+      </Pressable>
     );
   };
 
-  if (submittedQuery !== null) {
-    return (
-      <SearchResultsScreenView
-        searchQuery={submittedQuery}
-        lang={lang}
-        cart={cart}
-        onUpdateQty={onUpdateQty}
-        onBack={() => setSubmittedQuery(null)}
-        onClearAndBack={() => {
-          setSubmittedQuery(null);
-          setQuery('');
-        }}
-      />
-    );
-  }
-
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+    <View style={styles.root}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
       <View style={styles.container}>
         {/* Top Maroon Header with Search Input */}
         <View
@@ -304,6 +382,25 @@ export function SearchScreenView({
                 </View>
               </View>
             </>
+          ) : isSearching && matches.length === 0 ? (
+            <View
+              style={[
+                styles.suggestionsCard,
+                {
+                  borderRadius: rs(18),
+                  paddingVertical: rs(20),
+                  paddingHorizontal: rs(14),
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: rs(10),
+                },
+              ]}>
+              <ActivityIndicator size="small" color={APP_COLORS.maroon} />
+              <Text style={[styles.suggestionText, { fontSize: rf(12.5) }]}>
+                {lang === 'ta' ? 'தேடுகிறது...' : 'Searching...'}
+              </Text>
+            </View>
           ) : matches.length > 0 ? (
             /* Live Suggestions List Only (No "Showing results" grid) */
             <View style={[styles.suggestionsCard, { borderRadius: rs(18) }]}>
@@ -325,9 +422,19 @@ export function SearchScreenView({
                     <View
                       style={[
                         styles.suggestionEmojiBox,
-                        { width: rs(32), height: rs(32), borderRadius: rs(9) },
+                        {
+                          width: rs(32),
+                          height: rs(32),
+                          borderRadius: rs(9),
+                          overflow: 'hidden',
+                        },
                       ]}>
-                      <Text style={{ fontSize: rf(17) }}>{item.emoji}</Text>
+                      <ImageWithSkeleton
+                        uri={item.imageUrl}
+                        fallbackEmoji={item.emoji}
+                        emojiSize={rf(17)}
+                        style={{ width: '100%', height: '100%' }}
+                      />
                     </View>
                     <View style={{ flex: 1 }}>
                       <HighlightedText text={name} query={query.trim()} />
@@ -397,12 +504,64 @@ export function SearchScreenView({
             </View>
           )}
         </ScrollView>
+
+        {onOpenCart && (
+          <FloatingCartBar
+            cart={cart}
+            lang={lang}
+            bottomOffset={rs(14)}
+            onPressCart={onOpenCart}
+          />
+        )}
       </View>
     </SafeAreaView>
+
+    {submittedQuery !== null && (
+      <View style={styles.overlayScreen}>
+        <SearchResultsScreenView
+          searchQuery={submittedQuery}
+          lang={lang}
+          cart={cart}
+          onUpdateQty={onUpdateQty}
+          onOpenCart={onOpenCart}
+          onBack={() => setSubmittedQuery(null)}
+          onClearAndBack={() => {
+            setSubmittedQuery(null);
+            setQuery('');
+          }}
+        />
+      </View>
+    )}
+
+    {selectedProduct && (
+      <View style={styles.overlayScreen}>
+        <ProductDetailScreenView
+          product={selectedProduct}
+          lang={lang}
+          cart={cart}
+          onUpdateQty={onUpdateQty}
+          onSelectProduct={setSelectedProduct}
+          onOpenSearch={() => setSelectedProduct(null)}
+          onBack={() => setSelectedProduct(null)}
+        />
+      </View>
+    )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  overlayScreen: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 50,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: APP_COLORS.deepMaroon,

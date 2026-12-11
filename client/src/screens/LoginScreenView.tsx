@@ -20,6 +20,7 @@ import {
   APP_FONT_STYLES,
   APP_RADII,
 } from '@/constants/appTheme';
+import { authApi, getApiErrorMessage } from '@/services/apiClient';
 import { useResponsive } from '@/utils/responsive';
 
 interface LoginScreenViewProps {
@@ -57,20 +58,30 @@ export function LoginScreenView({ onNext }: LoginScreenViewProps) {
   const [lang, setLang] = useState<'en' | 'ta'>('en');
   const [mobile, setMobile] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const t = COPY[lang];
   const waveContentHeight = hp(19);
   const waveHeight = waveContentHeight + insets.top;
   const avatarSize = rs(86);
 
-  const handleNext = () => {
+  const handleNext = async () => {
+    if (submitting) return;
     const digits = mobile.replace(/\D/g, '');
     if (digits.length !== 10) {
       setError(t.error);
       return;
     }
     setError(null);
-    onNext?.(digits, lang);
+    setSubmitting(true);
+    try {
+      await authApi.sendOtp(digits, lang);
+      onNext?.(digits, lang);
+    } catch (apiErr) {
+      setError(getApiErrorMessage(apiErr, t.error));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -257,11 +268,13 @@ export function LoginScreenView({ onNext }: LoginScreenViewProps) {
                     paddingVertical: rs(14),
                     borderRadius: APP_RADII.pill,
                     marginTop: rs(4),
+                    opacity: submitting ? 0.7 : 1,
                   },
                 ]}
-                onPress={handleNext}>
+                disabled={submitting}
+                onPress={() => void handleNext()}>
                 <Text style={[styles.nextBtnText, { fontSize: rf(15) }]}>
-                  {t.next}
+                  {submitting ? (lang === 'ta' ? 'அனுப்புகிறது...' : 'Sending OTP...') : t.next}
                 </Text>
               </Pressable>
             </View>

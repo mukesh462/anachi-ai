@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { useAuthSession } from '@/context/AuthSessionContext';
+import { CartScreenView } from '@/screens/CartScreenView';
 import { HomeScreenView } from '@/screens/HomeScreenView';
 import { LoginScreenView } from '@/screens/LoginScreenView';
 import { OtpScreenView } from '@/screens/OtpScreenView';
@@ -20,6 +21,7 @@ export default function HomeScreen() {
   const [lang, setLang] = useState<'en' | 'ta'>('en');
   const [justLoggedIn, setJustLoggedIn] = useState(false);
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [cartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
     if (!isReady || !session) return;
@@ -99,8 +101,13 @@ export default function HomeScreen() {
         phone={phone}
         initialLang={lang}
         onBack={() => setStep('login')}
-        onVerified={() => {
-          void saveSession({ phone, lang });
+        onVerified={async (payload) => {
+          await saveSession({
+            phone,
+            lang: payload?.customer?.preferredLang ?? lang,
+            token: payload?.token,
+            customer: payload?.customer,
+          });
           setJustLoggedIn(true);
           setStep('home');
         }}
@@ -109,12 +116,13 @@ export default function HomeScreen() {
   }
 
   return (
-    <>
+    <View style={styles.root}>
       {step === 'search' ? (
         <SearchScreenView
           lang={lang}
           cart={cart}
           onUpdateQty={updateCartQty}
+          onOpenCart={() => setCartOpen(true)}
           onBack={() => {
             setJustLoggedIn(false);
             setStep('home');
@@ -124,23 +132,53 @@ export default function HomeScreen() {
       ) : (
         <HomeScreenView
           lang={lang}
+          userName={session?.customer?.name ?? undefined}
           phone={phone}
           showLoginSuccessToast={justLoggedIn}
           showBottomDock
           cart={cart}
           onUpdateQty={updateCartQty}
+          onOpenCart={() => setCartOpen(true)}
           onOpenSearch={() => {
             setJustLoggedIn(false);
             setStep('search');
           }}
           onOpenAnachiAi={() => router.push('/live')}
-          onLogout={() => {
-            void clearSession();
+          onLogout={async () => {
+            await clearSession();
             setJustLoggedIn(false);
-            setStep('welcome');
+            setStep('login');
           }}
         />
       )}
-    </>
+
+      {cartOpen && (
+        <View style={styles.cartOverlay}>
+          <CartScreenView
+            cart={cart}
+            lang={lang}
+            userName={session?.customer?.name ?? undefined}
+            phone={phone}
+            onUpdateQty={updateCartQty}
+            onClearCart={() => setCart({})}
+            onBack={() => setCartOpen(false)}
+          />
+        </View>
+      )}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  cartOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 100,
+  },
+});

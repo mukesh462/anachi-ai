@@ -6,22 +6,20 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 
+import { ImageWithSkeleton } from '@/components/ui/ImageWithSkeleton';
 import { APP_COLORS } from '@/constants/appTheme';
 import { useResponsive } from '@/utils/responsive';
 
 export interface ProductGallerySlide {
   id: string;
-  label: string;
   emoji: string;
-  subtitle?: string;
-  bg: string;
+  imageUrl?: string;
 }
 
 interface ProductGalleryScreenViewProps {
@@ -36,7 +34,6 @@ export function ProductGalleryScreenView({
   visible,
   slides,
   initialIndex = 0,
-  productTitle,
   onClose,
 }: ProductGalleryScreenViewProps) {
   const { rs, rf } = useResponsive();
@@ -52,7 +49,7 @@ export function ProductGalleryScreenView({
         x: initialIndex * screenWidth,
         animated: false,
       });
-    }, 30);
+    }, 20);
     return () => clearTimeout(timer);
   }, [visible, initialIndex, screenWidth]);
 
@@ -81,11 +78,6 @@ export function ProductGalleryScreenView({
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
         {/* Top Right Close Button */}
         <View style={[styles.topBar, { paddingHorizontal: rs(16), paddingTop: rs(10) }]}>
-          <Text
-            style={[styles.headerTitle, { fontSize: rf(13) }]}
-            numberOfLines={1}>
-            {productTitle}
-          </Text>
           <Pressable
             style={({ pressed }) => [
               styles.closeBtn,
@@ -93,12 +85,13 @@ export function ProductGalleryScreenView({
               pressed && { opacity: 0.75 },
             ]}
             onPress={onClose}
+            hitSlop={12}
             accessibilityLabel="Close gallery">
-            <X size={rs(18)} color="#475569" />
+            <X size={rs(18)} color="#FFFFFF" />
           </Pressable>
         </View>
 
-        {/* Full-screen Swipeable Gallery Carousel */}
+        {/* Full-screen Edge-to-Edge Swipeable Gallery Carousel */}
         <ScrollView
           ref={galleryScrollRef}
           horizontal
@@ -109,39 +102,24 @@ export function ProductGalleryScreenView({
           {slides.map((slide) => (
             <View
               key={slide.id}
-              style={[styles.slidePage, { width: screenWidth, paddingHorizontal: rs(24) }]}>
-              <View
-                style={[
-                  styles.slideStage,
-                  {
-                    backgroundColor: slide.bg,
-                    borderRadius: rs(24),
-                    width: screenWidth - rs(48),
-                    height: screenWidth - rs(48),
-                  },
-                ]}>
-                <Text style={{ fontSize: rf(140) }}>{slide.emoji}</Text>
-                <View
-                  style={[
-                    styles.slideBadge,
-                    { paddingHorizontal: rs(12), paddingVertical: rs(5), borderRadius: rs(999) },
-                  ]}>
-                  <Text style={[styles.slideBadgeText, { fontSize: rf(11.5) }]}>
-                    {slide.label}
-                  </Text>
-                </View>
-                {Boolean(slide.subtitle) && (
-                  <Text style={[styles.slideSub, { fontSize: rf(12), marginTop: rs(8) }]}>
-                    {slide.subtitle}
-                  </Text>
-                )}
-              </View>
+              style={[styles.slidePage, { width: screenWidth }]}>
+              <ImageWithSkeleton
+                uri={slide.imageUrl}
+                fallbackEmoji={slide.emoji}
+                emojiSize={rf(130)}
+                contentFit="contain"
+                style={{
+                  width: screenWidth,
+                  height: screenWidth,
+                  backgroundColor: '#FFFFFF',
+                }}
+              />
             </View>
           ))}
         </ScrollView>
 
         {/* Bottom Thumbnail Strip */}
-        <View style={[styles.thumbTrayWrapper, { paddingHorizontal: rs(14), paddingBottom: rs(14) }]}>
+        <View style={[styles.thumbTrayWrapper, { paddingHorizontal: rs(14), paddingBottom: rs(16) }]}>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -158,14 +136,18 @@ export function ProductGalleryScreenView({
                   style={[
                     styles.thumbCard,
                     {
-                      width: rs(64),
-                      height: rs(64),
+                      width: rs(62),
+                      height: rs(62),
                       borderRadius: rs(12),
-                      backgroundColor: slide.bg,
                     },
                     isSelected && styles.thumbCardActive,
                   ]}>
-                  <Text style={{ fontSize: rf(28) }}>{slide.emoji}</Text>
+                  <ImageWithSkeleton
+                    uri={slide.imageUrl}
+                    fallbackEmoji={slide.emoji}
+                    emojiSize={rf(26)}
+                    style={{ width: '100%', height: '100%', borderRadius: rs(10) }}
+                  />
                 </Pressable>
               );
             })}
@@ -179,21 +161,15 @@ export function ProductGalleryScreenView({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: APP_COLORS.ivory,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  headerTitle: {
-    flex: 1,
-    color: APP_COLORS.deepMaroon,
-    fontWeight: '700',
+    justifyContent: 'flex-end',
   },
   closeBtn: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: APP_COLORS.deepMaroon,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -203,32 +179,15 @@ const styles = StyleSheet.create({
   slidePage: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  slideStage: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  slideBadge: {
-    marginTop: 16,
-    backgroundColor: 'rgba(107, 18, 24, 0.08)',
-  },
-  slideBadgeText: {
-    color: APP_COLORS.deepMaroon,
-    fontWeight: '800',
-  },
-  slideSub: {
-    color: APP_COLORS.textMuted,
-    fontWeight: '600',
-    textAlign: 'center',
+    backgroundColor: APP_COLORS.ivory,
   },
   thumbTrayWrapper: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: APP_COLORS.ivory,
   },
   thumbTray: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: APP_COLORS.white,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: 'rgba(107, 18, 24, 0.16)',
     alignItems: 'center',
   },
   thumbCard: {
@@ -236,6 +195,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
   },
   thumbCardActive: {
     borderWidth: 2,

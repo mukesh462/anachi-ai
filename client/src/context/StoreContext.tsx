@@ -1,4 +1,20 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+
+import { UiProduct } from '@/data/nambaKadaiUiData';
+import {
+  annachiAiApi,
+  ApiCategory,
+  ApiProduct,
+  catalogApi,
+  mapApiProductToUiProduct,
+} from '@/services/apiClient';
 
 export type UserRole = 'CUSTOMER' | 'OWNER';
 
@@ -58,6 +74,11 @@ interface StoreContextValue {
   role: UserRole;
   setRole: (role: UserRole) => void;
   products: Product[];
+  apiCategories: ApiCategory[];
+  apiProducts: ApiProduct[];
+  uiProducts: UiProduct[];
+  catalogLoading: boolean;
+  refreshCatalog: () => Promise<void>;
   cart: CartItem[];
   orders: Order[];
   customers: CustomerCredit[];
@@ -226,12 +247,75 @@ const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [role, setRole] = useState<UserRole>('CUSTOMER');
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [cart, setCart] = useState<CartItem[]>([
-    { productId: 'sakkarai', quantity: 1 },
-  ]);
-  const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
-  const [customers, setCustomers] = useState<CustomerCredit[]>(INITIAL_CUSTOMERS);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [apiCategories, setApiCategories] = useState<ApiCategory[]>([]);
+  const [apiProducts, setApiProducts] = useState<ApiProduct[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(false);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [customers, setCustomers] = useState<CustomerCredit[]>([]);
+
+  const uiProducts = useMemo(
+    () => apiProducts.map(mapApiProductToUiProduct),
+    [apiProducts]
+  );
+
+  const refreshCatalog = useCallback(async () => {
+    setCatalogLoading(true);
+    try {
+      const [categoriesRes, productsRes] = await Promise.all([
+        catalogApi.listCategories(),
+        catalogApi.listProducts({ limit: 300 }),
+      ]);
+      setApiCategories(categoriesRes);
+      setApiProducts(productsRes.products);
+      if (productsRes.products.length > 0) {
+        setProducts(
+          productsRes.products.map((item) => ({
+            id: String(item.id),
+            name: item.name,
+            tamilName: item.name,
+            aliases: [
+              item.name.toLowerCase(),
+              item.brand.toLowerCase(),
+              item.category.toLowerCase(),
+            ],
+            category: item.categoryInfo?.nameEn || item.category,
+            price: item.price,
+            unit: item.unit,
+            stock: item.inStock ? 50 : 0,
+            lowStockThreshold: 10,
+            emoji: '🛒',
+          }))
+        );
+      }
+    } catch (err) {
+      console.warn('Could not load catalog from backend, using local fallback:', err);
+    } finally {
+      setCatalogLoading(false);
+    }
+  }, []);
+
+  const refreshCart = useCallback(async () => {
+    try {
+      const serverCart = await annachiAiApi.getCart();
+      if (Array.isArray(serverCart.items)) {
+        setCart(
+          serverCart.items.map((item) => ({
+            productId: String(item.productId),
+            quantity: item.quantity,
+          }))
+        );
+      }
+    } catch {
+      // User may not be authenticated yet; keep local cart
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshCatalog();
+    void refreshCart();
+  }, [refreshCatalog, refreshCart]);
 
   const cartTotal = useMemo(() => {
     return cart.reduce((sum, item) => {
@@ -257,10 +341,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, { productId, quantity: Number(quantity.toFixed(2)) }];
     });
+    const numericId = Number(productId);
+    if (Number.isFinite(numericId) && numericId > 0) {
+      void annachiAiApi.addToCart(numericId, Math.round(quantity)).catch(() => {});
+    }
   };
 
   const removeFromCart = (productId: string) => {
     setCart((prev) => prev.filter((item) => item.productId !== productId));
+    const numericId = Number(productId);
+    if (Number.isFinite(numericId) && numericId > 0) {
+      void annachiAiApi.updateCartItem(numericId, 0).catch(() => {});
+    }
   };
 
   const updateCartQuantity = (productId: string, quantity: number) => {
@@ -275,9 +367,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           : item
       )
     );
+    const numericId = Number(productId);
+    if (Number.isFinite(numericId) && numericId > 0) {
+      void annachiAiApi.updateCartItem(numericId, Math.round(quantity)).catch(() => {});
+    }
   };
 
-  const clearCart = () => setCart([]);
+  const clearCart = () => {
+    setCart([]);
+    void annachiAiApi.clearCart().catch(() => {});
+  };
 
   const placeOrder = (
     customerName: string,
@@ -402,6 +501,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         role,
         setRole,
         products,
+        apiCategories,
+        apiProducts,
+        uiProducts,
+        catalogLoading,
+        refreshCatalog,
         cart,
         orders,
         customers,

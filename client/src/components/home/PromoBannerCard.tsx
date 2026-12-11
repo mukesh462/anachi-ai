@@ -7,15 +7,33 @@ import {
   APP_RADII,
 } from '@/constants/appTheme';
 import { AppLang, UI_TRANSLATIONS } from '@/data/nambaKadaiUiData';
+import { HomePromoBanner } from '@/services/apiClient';
 import { useResponsive } from '@/utils/responsive';
 
 interface PromoBannerCardProps {
   lang: AppLang;
+  promoBanner?: HomePromoBanner | null;
 }
 
-export function PromoBannerCard({ lang }: PromoBannerCardProps) {
+export function PromoBannerCard({ lang, promoBanner }: PromoBannerCardProps) {
   const { rs, rf } = useResponsive();
   const t = UI_TRANSLATIONS[lang];
+
+  const badge = promoBanner
+    ? lang === 'ta'
+      ? promoBanner.badgeTa
+      : promoBanner.badgeEn
+    : t.promoBadge;
+  const title = promoBanner
+    ? lang === 'ta'
+      ? promoBanner.titleTa
+      : promoBanner.titleEn
+    : t.promoTitle;
+  const subtitle = promoBanner
+    ? lang === 'ta'
+      ? promoBanner.subtitleTa
+      : promoBanner.subtitleEn
+    : t.promoSub;
 
   return (
     <View
@@ -35,14 +53,14 @@ export function PromoBannerCard({ lang }: PromoBannerCardProps) {
             { paddingHorizontal: rs(9), paddingVertical: rs(2.5) },
           ]}>
           <Text style={[styles.badgeText, { fontSize: rf(9) }]}>
-            {t.promoBadge}
+            {badge}
           </Text>
         </View>
         <Text style={[styles.title, { fontSize: rf(14) }]}>
-          {t.promoTitle}
+          {title}
         </Text>
         <Text style={[styles.sub, { fontSize: rf(10.5) }]}>
-          {t.promoSub}
+          {subtitle}
         </Text>
       </View>
 

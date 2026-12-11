@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BackHandler,
   Pressable,
@@ -10,13 +10,16 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Clock, X } from 'lucide-react-native';
 
+import { FloatingCartBar } from '@/components/cart/FloatingCartBar';
+import { ImageWithSkeleton } from '@/components/ui/ImageWithSkeleton';
+import { ProductGridSkeleton } from '@/components/ui/StoreSkeletonLoader';
 import { APP_COLORS, APP_FONT_STYLES } from '@/constants/appTheme';
 import {
-  ALL_UI_PRODUCTS,
   AppLang,
   UiProduct,
 } from '@/data/nambaKadaiUiData';
 import { ProductDetailScreenView } from '@/screens/ProductDetailScreenView';
+import { catalogApi, mapApiProductToUiProduct } from '@/services/apiClient';
 import { useResponsive } from '@/utils/responsive';
 
 interface SearchResultsScreenViewProps {
@@ -24,6 +27,7 @@ interface SearchResultsScreenViewProps {
   lang?: AppLang;
   cart: Record<string, number>;
   onUpdateQty: (productId: string, delta: number) => void;
+  onOpenCart?: () => void;
   onBack: () => void;
   onClearAndBack: () => void;
 }
@@ -33,11 +37,15 @@ export function SearchResultsScreenView({
   lang = 'en',
   cart,
   onUpdateQty,
+  onOpenCart,
   onBack,
   onClearAndBack,
 }: SearchResultsScreenViewProps) {
   const { rs, rf, wp } = useResponsive();
   const [selectedProduct, setSelectedProduct] = useState<UiProduct | null>(null);
+  const [results, setResults] = useState<UiProduct[]>([]);
+  const [similarProducts, setSimilarProducts] = useState<UiProduct[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     if (selectedProduct) return;
@@ -48,23 +56,39 @@ export function SearchResultsScreenView({
     return () => sub.remove();
   }, [onBack, selectedProduct]);
 
-  const results = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return ALL_UI_PRODUCTS.slice(0, 6);
-    const exact = ALL_UI_PRODUCTS.filter(
-      (p) =>
-        p.en.toLowerCase().includes(q) ||
-        p.ta.toLowerCase().includes(q) ||
-        (p.tagEn && p.tagEn.toLowerCase().includes(q)) ||
-        (p.tagTa && p.tagTa.toLowerCase().includes(q))
-    );
-    return exact.length > 0 ? exact : ALL_UI_PRODUCTS.slice(0, 4);
-  }, [searchQuery]);
+  useEffect(() => {
+    let active = true;
+    const q = searchQuery.trim();
+    setIsLoading(true);
 
-  const similarProducts = useMemo(() => {
-    const resultIds = new Set(results.map((r) => r.id));
-    return ALL_UI_PRODUCTS.filter((p) => !resultIds.has(p.id)).slice(0, 4);
-  }, [results]);
+    Promise.all([
+      catalogApi.listProducts({ search: q || undefined, limit: 50 }),
+      catalogApi.listProducts({ limit: 12 }),
+    ])
+      .then(([searchRes, popularRes]) => {
+        if (!active) return;
+        const matched = searchRes.products.map(mapApiProductToUiProduct);
+        setResults(matched);
+        const matchedIds = new Set(matched.map((r) => r.id));
+        const similar = popularRes.products
+          .map(mapApiProductToUiProduct)
+          .filter((p) => !matchedIds.has(p.id))
+          .slice(0, 4);
+        setSimilarProducts(similar);
+      })
+      .catch(() => {
+        if (!active) return;
+        setResults([]);
+        setSimilarProducts([]);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [searchQuery]);
 
   const renderResultCard = (item: UiProduct) => {
     const qty = cart[item.id] || 0;
@@ -100,7 +124,12 @@ export function SearchResultsScreenView({
               </Text>
             </View>
           )}
-          <Text style={{ fontSize: rf(46) }}>{item.emoji}</Text>
+          <ImageWithSkeleton
+            uri={item.imageUrl}
+            fallbackEmoji={item.emoji}
+            emojiSize={rf(42)}
+            style={{ width: '100%', height: '100%' }}
+          />
         </View>
 
         {/* Delivery ETA Pill */}
@@ -181,98 +210,136 @@ export function SearchResultsScreenView({
     );
   };
 
-  if (selectedProduct) {
-    return (
-      <ProductDetailScreenView
-        product={selectedProduct}
-        lang={lang}
-        cart={cart}
-        onUpdateQty={onUpdateQty}
-        onSelectProduct={setSelectedProduct}
-        onOpenSearch={() => {
-          setSelectedProduct(null);
-          onBack();
-        }}
-        onBack={() => setSelectedProduct(null)}
-      />
-    );
-  }
-
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
-      <View style={styles.container}>
-        {/* Top Search Pill Header */}
-        <View
-          style={[
-            styles.headerWrap,
-            { paddingHorizontal: wp(4), paddingTop: rs(10), paddingBottom: rs(12) },
-          ]}>
+    <View style={styles.root}>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+        <View style={styles.container}>
+          {/* Top Search Pill Header */}
           <View
             style={[
-              styles.searchPill,
-              { borderRadius: rs(14), paddingHorizontal: rs(12), paddingVertical: rs(10) },
+              styles.headerWrap,
+              { paddingHorizontal: wp(4), paddingTop: rs(10), paddingBottom: rs(12) },
             ]}>
-            <Pressable
-              onPress={onBack}
-              hitSlop={8}
-              style={styles.iconBtn}
-              accessibilityLabel="Back to search">
-              <ArrowLeft size={rs(19)} color={APP_COLORS.deepMaroon} />
-            </Pressable>
+            <View
+              style={[
+                styles.searchPill,
+                { borderRadius: rs(14), paddingHorizontal: rs(12), paddingVertical: rs(10) },
+              ]}>
+              <Pressable
+                onPress={onBack}
+                hitSlop={8}
+                style={styles.iconBtn}
+                accessibilityLabel="Back to search">
+                <ArrowLeft size={rs(19)} color={APP_COLORS.deepMaroon} />
+              </Pressable>
 
-            <Pressable style={styles.queryTapArea} onPress={onBack}>
-              <Text
-                style={[styles.queryText, { fontSize: rf(14) }]}
-                numberOfLines={1}>
-                {searchQuery}
-              </Text>
-            </Pressable>
+              <Pressable style={styles.queryTapArea} onPress={onBack}>
+                <Text
+                  style={[styles.queryText, { fontSize: rf(14) }]}
+                  numberOfLines={1}>
+                  {searchQuery}
+                </Text>
+              </Pressable>
 
-            <Pressable
-              onPress={onClearAndBack}
-              hitSlop={8}
-              style={styles.iconBtn}
-              accessibilityLabel="Clear search">
-              <X size={rs(18)} color={APP_COLORS.deepMaroon} />
-            </Pressable>
-          </View>
-        </View>
-
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingHorizontal: wp(4),
-            paddingTop: rs(12),
-            paddingBottom: rs(28),
-            gap: rs(16),
-          }}>
-          <Text style={[styles.resultsHeading, { fontSize: rf(14.5) }]}>
-            {lang === 'ta'
-              ? `"${searchQuery}" - தேடல் முடிவுகள்`
-              : `Showing results for "${searchQuery}"`}
-          </Text>
-
-          {/* 2-Column Product Results Grid */}
-          <View style={styles.grid}>{results.map(renderResultCard)}</View>
-
-          {/* Similar Items Section */}
-          {similarProducts.length > 0 && (
-            <View style={{ gap: rs(12), marginTop: rs(6) }}>
-              <Text style={[styles.similarHeading, { fontSize: rf(15.5) }]}>
-                {lang === 'ta' ? 'இதே போன்ற பொருட்கள்' : 'Similar items'}
-              </Text>
-              <View style={styles.grid}>
-                {similarProducts.map(renderResultCard)}
-              </View>
+              <Pressable
+                onPress={onClearAndBack}
+                hitSlop={8}
+                style={styles.iconBtn}
+                accessibilityLabel="Clear search">
+                <X size={rs(18)} color={APP_COLORS.deepMaroon} />
+              </Pressable>
             </View>
+          </View>
+
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              paddingHorizontal: wp(4),
+              paddingTop: rs(12),
+              paddingBottom: rs(28),
+              gap: rs(16),
+            }}>
+            <Text style={[styles.resultsHeading, { fontSize: rf(14.5) }]}>
+              {lang === 'ta'
+                ? `"${searchQuery}" - தேடல் முடிவுகள்`
+                : `Showing results for "${searchQuery}"`}
+            </Text>
+
+            {isLoading ? (
+              <ProductGridSkeleton count={6} />
+            ) : results.length > 0 ? (
+              <View style={styles.grid}>{results.map(renderResultCard)}</View>
+            ) : (
+              <View style={[styles.emptyBox, { borderRadius: rs(14), padding: rs(18) }]}>
+                <Text style={[styles.emptyTitle, { fontSize: rf(14) }]}>
+                  {lang === 'ta'
+                    ? `"${searchQuery}" க்கான பொருட்கள் இல்லை`
+                    : `No products found for "${searchQuery}"`}
+                </Text>
+                <Text style={[styles.emptySub, { fontSize: rf(12), marginTop: rs(4) }]}>
+                  {lang === 'ta'
+                    ? 'கீழே உள்ள பிரபல பொருட்களை பாருங்கள்'
+                    : 'Try another keyword or explore similar items below.'}
+                </Text>
+              </View>
+            )}
+
+            {/* Similar Items Section */}
+            {!isLoading && similarProducts.length > 0 && (
+              <View style={{ gap: rs(12), marginTop: rs(6) }}>
+                <Text style={[styles.similarHeading, { fontSize: rf(15.5) }]}>
+                  {lang === 'ta' ? 'இதே போன்ற பொருட்கள்' : 'Similar items'}
+                </Text>
+                <View style={styles.grid}>
+                  {similarProducts.map(renderResultCard)}
+                </View>
+              </View>
+            )}
+          </ScrollView>
+
+          {onOpenCart && (
+            <FloatingCartBar
+              cart={cart}
+              lang={lang}
+              bottomOffset={rs(14)}
+              onPressCart={onOpenCart}
+            />
           )}
-        </ScrollView>
-      </View>
-    </SafeAreaView>
+        </View>
+      </SafeAreaView>
+
+      {selectedProduct && (
+        <View style={styles.overlayScreen}>
+          <ProductDetailScreenView
+            product={selectedProduct}
+            lang={lang}
+            cart={cart}
+            onUpdateQty={onUpdateQty}
+            onSelectProduct={setSelectedProduct}
+            onOpenSearch={() => {
+              setSelectedProduct(null);
+              onBack();
+            }}
+            onBack={() => setSelectedProduct(null)}
+          />
+        </View>
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  overlayScreen: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 50,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: APP_COLORS.deepMaroon,
@@ -334,11 +401,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
+    overflow: 'hidden',
   },
   discountBadge: {
     position: 'absolute',
     top: 6,
     left: 6,
+    zIndex: 2,
     backgroundColor: APP_COLORS.deepMaroon,
   },
   discountText: {
@@ -415,5 +484,21 @@ const styles = StyleSheet.create({
   similarHeading: {
     ...APP_FONT_STYLES.heading,
     color: APP_COLORS.deepMaroon,
+  },
+  emptyBox: {
+    backgroundColor: APP_COLORS.white,
+    borderWidth: 1,
+    borderColor: 'rgba(107, 18, 24, 0.12)',
+    alignItems: 'center',
+  },
+  emptyTitle: {
+    ...APP_FONT_STYLES.heading,
+    color: APP_COLORS.deepMaroon,
+    textAlign: 'center',
+  },
+  emptySub: {
+    color: APP_COLORS.textMuted,
+    textAlign: 'center',
+    fontWeight: '600',
   },
 });

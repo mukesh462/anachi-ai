@@ -1,13 +1,181 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "mysql"
+}
+
+enum PreferredLang {
+  en
+  ta
+}
+
+enum AddressLabelType {
+  Home
+  Work
+  Others
+}
+
+model Customer {
+  id            Int               @id @default(autoincrement()) @db.UnsignedInt
+  phone         String            @unique @db.VarChar(15)
+  countryCode   String            @default("+91") @map("country_code") @db.VarChar(5)
+  name          String?           @db.VarChar(120)
+  email         String?           @db.VarChar(191)
+  preferredLang PreferredLang     @default(en) @map("preferred_lang")
+  isVerified    Boolean           @default(false) @map("is_verified")
+  isActive      Boolean           @default(true) @map("is_active")
+  lastLoginAt   DateTime?         @map("last_login_at")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  deletedAt     DateTime?         @map("deleted_at")
+  addresses     CustomerAddress[]
+  orders        Order[]
+  cartItems     CartItem[]
+
+  @@index([isActive, deletedAt], map: "idx_customers_active")
+  @@map("customers")
+}
+
+model CustomerOtp {
+  id        Int           @id @default(autoincrement()) @db.UnsignedInt
+  phone     String        @db.VarChar(15)
+  otpHash   String        @map("otp_hash") @db.VarChar(255)
+  lang      PreferredLang @default(en)
+  attempts  Int           @default(0) @db.UnsignedTinyInt
+  isUsed    Boolean       @default(false) @map("is_used")
+  expiresAt DateTime      @map("expires_at")
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  @@index([phone, createdAt], map: "idx_customer_otps_phone_created")
+  @@index([expiresAt], map: "idx_customer_otps_expires")
+  @@map("customer_otps")
+}
+
+model CustomerAddress {
+  id              Int              @id @default(autoincrement()) @db.UnsignedInt
+  customerId      Int              @map("customer_id") @db.UnsignedInt
+  labelType       AddressLabelType @default(Home) @map("label_type")
+  customLabel     String?          @map("custom_label") @db.VarChar(60)
+  buildingType    String           @default("Independent house") @map("building_type") @db.VarChar(60)
+  completeAddress String           @map("complete_address") @db.VarChar(500)
+  buildingName    String?          @map("building_name") @db.VarChar(150)
+  landmark        String?          @db.VarChar(150)
+  areaTitle       String?          @map("area_title") @db.VarChar(150)
+  areaSubtitle    String?          @map("area_subtitle") @db.VarChar(300)
+  receiverName    String           @map("receiver_name") @db.VarChar(120)
+  receiverPhone   String           @map("receiver_phone") @db.VarChar(15)
+  lat             Decimal?         @db.Decimal(10, 7)
+  lng             Decimal?         @db.Decimal(10, 7)
+  isDefault       Boolean          @default(false) @map("is_default")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, isDefault], map: "idx_customer_addresses_customer")
+  @@map("customer_addresses")
+}
+model Category {
+  id        Int       @id @default(autoincrement()) @db.UnsignedInt
+  slug      String    @unique @db.VarChar(80)
+  nameEn    String    @map("name_en") @db.VarChar(120)
+  nameTa    String?   @map("name_ta") @db.VarChar(120)
+  imageUrl  String?   @map("image_url") @db.Text
+  sortOrder Int       @default(0) @map("sort_order")
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  products  Product[]
+
+  @@index([isActive, sortOrder], map: "idx_categories_active_sort")
+  @@map("categories")
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(255)
+  brand       String   @db.VarChar(120)
+  category    String   @db.VarChar(80)
+  unit        String   @db.VarChar(50)
+  price       Decimal  @db.Decimal(10, 2)
+  imageUrl    String   @db.Text
+  images      Json     // MySQL 5.7+ / 8.0 JSON column (array of 1-3 image URLs)
+  barcode     String?  @unique @db.VarChar(64)
+  inStock     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  categoryRef Category   @relation(fields: [category], references: [slug], onUpdate: Cascade, onDelete: Restrict)
+  cartItems   CartItem[]
+
+  @@index([category])
+  @@map("products")
+}
+
+enum OrderStatus {
+  placed
+  packed
+  out_for_delivery
+  delivered
+  cancelled
+}
+
+model Order {
+  id              Int         @id @default(autoincrement()) @db.UnsignedInt
+  orderNumber     String      @unique @map("order_number") @db.VarChar(32)
+  customerId      Int         @map("customer_id") @db.UnsignedInt
+  status          OrderStatus @default(placed)
+  itemTotal       Decimal     @map("item_total") @db.Decimal(10, 2)
+  mrpTotal        Decimal     @map("mrp_total") @db.Decimal(10, 2)
+  handlingFee     Decimal     @default(5.00) @map("handling_fee") @db.Decimal(10, 2)
+  promoDiscount   Decimal     @default(0.00) @map("promo_discount") @db.Decimal(10, 2)
+  totalAmount     Decimal     @map("total_amount") @db.Decimal(10, 2)
+  receiverName    String      @map("receiver_name") @db.VarChar(120)
+  receiverPhone   String      @map("receiver_phone") @db.VarChar(20)
+  deliveryAddress String      @map("delivery_address") @db.VarChar(500)
+  arrivedIn       String      @default("11 MINS") @map("arrived_in") @db.VarChar(30)
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  customer Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items    OrderItem[]
+
+  @@index([customerId, createdAt], map: "idx_orders_customer_created")
+  @@map("orders")
+}
+
+model OrderItem {
+  id          Int     @id @default(autoincrement()) @db.UnsignedInt
+  orderId     Int     @map("order_id") @db.UnsignedInt
+  productId   Int     @map("product_id")
+  productName String  @map("product_name") @db.VarChar(255)
+  unit        String  @db.VarChar(50)
+  category    String  @db.VarChar(80)
+  quantity    Int     @db.UnsignedInt
+  price       Decimal @db.Decimal(10, 2)
+  mrp         Decimal @db.Decimal(10, 2)
+  imageUrl    String? @map("image_url") @db.Text
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId], map: "idx_order_items_order")
+  @@map("order_items")
+}
+
+model CartItem {
+  id         Int      @id @default(autoincrement()) @db.UnsignedInt
+  customerId Int      @map("customer_id") @db.UnsignedInt
+  productId  Int      @map("product_id")
+  quantity   Int      @default(1) @db.UnsignedInt
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, productId], map: "uq_cart_customer_product")
+  @@index([customerId], map: "idx_cart_items_customer")
+  @@map("cart_items")
 }

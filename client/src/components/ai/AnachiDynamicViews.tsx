@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react-native';
 
+import { ImageWithSkeleton } from '@/components/ui/ImageWithSkeleton';
 import { GroceryCatalogItem } from '@/data/groceryCatalog';
 import {
   DeliveryAddressState,
@@ -194,8 +195,18 @@ export function SingleProductConfirmView({
       <UserQueryBubble text={userQuery || `${item.nameTa} ${item.unit} இருக்கா?`} />
 
       <View style={[styles.creamCard, { borderRadius: rs(20), padding: rs(16) }]}>
-        <View style={[styles.productHeroBox, { borderRadius: rs(14), height: rs(108) }]}>
-          <Text style={{ fontSize: rf(50) }}>{item.emoji || '🛒'}</Text>
+        <View style={[styles.productHeroBox, { borderRadius: rs(14), height: rs(116) }]}>
+          {item.imageUrl ? (
+            <ImageWithSkeleton
+              uri={item.imageUrl}
+              style={{ width: rs(96), height: rs(96), borderRadius: rs(12) }}
+              contentFit="contain"
+              fallbackEmoji={item.emoji || '🛒'}
+              emojiSize={rf(46)}
+            />
+          ) : (
+            <Text style={{ fontSize: rf(50) }}>{item.emoji || '🛒'}</Text>
+          )}
           <View style={styles.stockBadge}>
             <Text style={[styles.stockBadgeText, { fontSize: rf(10.5) }]}>
               In Stock • கையிருப்பில் உள்ளது
@@ -253,7 +264,7 @@ export function SingleProductConfirmView({
   );
 }
 
-/* 4. Category 2x2 Grid View */
+/* 4. Vertical Product List View */
 export function CategoryGridView({
   userQuery,
   products,
@@ -261,51 +272,92 @@ export function CategoryGridView({
 }: {
   userQuery: string;
   products: GroceryCatalogItem[];
-  onAddProduct: (item: GroceryCatalogItem) => void;
+  onAddProduct: (item: GroceryCatalogItem, quantity?: number) => void;
 }) {
   const { rs, rf } = useResponsive();
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+
+  const adjustQty = (id: string, delta: number) => {
+    setQuantities((prev) => ({
+      ...prev,
+      [id]: Math.max(1, (prev[id] || 1) + delta),
+    }));
+  };
 
   return (
     <View style={{ gap: rs(12) }}>
-      <UserQueryBubble text={userQuery || 'பிஸ்கட்ல என்னென்ன வச்சிருக்க?'} />
+      <UserQueryBubble text={userQuery || 'பொருட்கள் காட்டுங்க'} />
 
-      <View style={styles.gridContainer}>
-        {products.slice(0, 6).map((item) => (
-          <View
-            key={item.id}
-            style={[
-              styles.gridCard,
-              { borderRadius: rs(16), padding: rs(12) },
-            ]}>
-            <View style={[styles.gridThumb, { height: rs(58), borderRadius: rs(12) }]}>
-              <Text style={{ fontSize: rf(30) }}>{item.emoji || '🛍️'}</Text>
-            </View>
-            <Text
-              numberOfLines={1}
-              style={[styles.gridTitle, { fontSize: rf(13), marginTop: rs(8) }]}>
-              {item.nameEn}
-            </Text>
-            <Text numberOfLines={1} style={[styles.gridSub, { fontSize: rf(11) }]}>
-              {item.nameTa} • {item.unit}
-            </Text>
-            <View style={[styles.gridFooter, { marginTop: rs(8) }]}>
-              <Text style={[styles.gridPrice, { fontSize: rf(14.5) }]}>
-                ₹{item.price}
-              </Text>
+      <View style={[styles.creamCard, { borderRadius: rs(18), padding: rs(12), gap: rs(10) }]}>
+        {products.map((item) => {
+          const qty = quantities[item.id] || 1;
+          return (
+            <View
+              key={item.id}
+              style={[
+                styles.altRow,
+                {
+                  paddingVertical: rs(8),
+                  paddingHorizontal: rs(6),
+                  borderBottomWidth: 1,
+                  borderBottomColor: 'rgba(74, 4, 4, 0.08)',
+                },
+              ]}>
+              <View
+                style={[
+                  styles.altEmojiBox,
+                  { width: rs(52), height: rs(52), borderRadius: rs(12), overflow: 'hidden' },
+                ]}>
+                {item.imageUrl ? (
+                  <ImageWithSkeleton
+                    uri={item.imageUrl}
+                    style={{ width: '100%', height: '100%', borderRadius: rs(12) }}
+                    contentFit="contain"
+                    fallbackEmoji={item.emoji || '🛍️'}
+                    emojiSize={rf(24)}
+                  />
+                ) : (
+                  <Text style={{ fontSize: rf(24) }}>{item.emoji || '🛍️'}</Text>
+                )}
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={2} style={[styles.altTitle, { fontSize: rf(13.5) }]}>
+                  {item.nameEn}
+                </Text>
+                <Text numberOfLines={1} style={[styles.altMeta, { fontSize: rf(11.5) }]}>
+                  {item.unit} • ₹{item.price}
+                </Text>
+              </View>
+
+              <View style={styles.stepperGroup}>
+                <Pressable
+                  style={[styles.stepperBtn, { width: rs(26), height: rs(26) }]}
+                  onPress={() => adjustQty(item.id, -1)}>
+                  <Minus size={rs(13)} color="#4A0404" />
+                </Pressable>
+                <Text style={[styles.stepperValue, { fontSize: rf(13) }]}>{qty}</Text>
+                <Pressable
+                  style={[styles.stepperBtn, { width: rs(26), height: rs(26) }]}
+                  onPress={() => adjustQty(item.id, 1)}>
+                  <Plus size={rs(13)} color="#4A0404" />
+                </Pressable>
+              </View>
+
               <Pressable
                 style={({ pressed }) => [
                   styles.smallAddBtn,
-                  { paddingHorizontal: rs(10), paddingVertical: rs(6), borderRadius: rs(8) },
+                  { paddingHorizontal: rs(10), paddingVertical: rs(7), borderRadius: rs(8) },
                   pressed && styles.pressedBtn,
                 ]}
-                onPress={() => onAddProduct(item)}>
+                onPress={() => onAddProduct(item, qty)}>
                 <Text style={[styles.smallAddBtnText, { fontSize: rf(11.5) }]}>
                   + சேர்
                 </Text>
               </Pressable>
             </View>
-          </View>
-        ))}
+          );
+        })}
       </View>
     </View>
   );
@@ -334,8 +386,18 @@ export function AlternativesListView({
 
         {outOfStock.alternatives.map((item) => (
           <View key={item.id} style={[styles.altRow, { paddingVertical: rs(8) }]}>
-            <View style={[styles.altEmojiBox, { width: rs(44), height: rs(44), borderRadius: rs(10) }]}>
-              <Text style={{ fontSize: rf(22) }}>{item.emoji || '📦'}</Text>
+            <View style={[styles.altEmojiBox, { width: rs(44), height: rs(44), borderRadius: rs(10), overflow: 'hidden' }]}>
+              {item.imageUrl ? (
+                <ImageWithSkeleton
+                  uri={item.imageUrl}
+                  style={{ width: '100%', height: '100%', borderRadius: rs(10) }}
+                  contentFit="contain"
+                  fallbackEmoji={item.emoji || '📦'}
+                  emojiSize={rf(20)}
+                />
+              ) : (
+                <Text style={{ fontSize: rf(22) }}>{item.emoji || '📦'}</Text>
+              )}
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[styles.altTitle, { fontSize: rf(13.5) }]}>
@@ -407,8 +469,18 @@ export function InteractiveCartView({
           <>
             {cartItems.map((item) => (
               <View key={item.itemId} style={[styles.cartRow, { paddingVertical: rs(8) }]}>
-                <View style={[styles.altEmojiBox, { width: rs(40), height: rs(40), borderRadius: rs(10) }]}>
-                  <Text style={{ fontSize: rf(20) }}>{item.emoji || '🛒'}</Text>
+                <View style={[styles.altEmojiBox, { width: rs(40), height: rs(40), borderRadius: rs(10), overflow: 'hidden' }]}>
+                  {item.imageUrl ? (
+                    <ImageWithSkeleton
+                      uri={item.imageUrl}
+                      style={{ width: '100%', height: '100%', borderRadius: rs(10) }}
+                      contentFit="contain"
+                      fallbackEmoji={item.emoji || '🛒'}
+                      emojiSize={rf(18)}
+                    />
+                  ) : (
+                    <Text style={{ fontSize: rf(20) }}>{item.emoji || '🛒'}</Text>
+                  )}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.altTitle, { fontSize: rf(13.5) }]}>
@@ -606,8 +678,18 @@ export function OrderSummaryView({
 
       {cartItems.map((item) => (
         <View key={item.itemId} style={[styles.summaryRow, { paddingVertical: rs(6) }]}>
-          <View style={[styles.altEmojiBox, { width: rs(38), height: rs(38), borderRadius: rs(10) }]}>
-            <Text style={{ fontSize: rf(19) }}>{item.emoji || '🛍️'}</Text>
+          <View style={[styles.altEmojiBox, { width: rs(38), height: rs(38), borderRadius: rs(10), overflow: 'hidden' }]}>
+            {item.imageUrl ? (
+              <ImageWithSkeleton
+                uri={item.imageUrl}
+                style={{ width: '100%', height: '100%', borderRadius: rs(10) }}
+                contentFit="contain"
+                fallbackEmoji={item.emoji || '🛍️'}
+                emojiSize={rf(18)}
+              />
+            ) : (
+              <Text style={{ fontSize: rf(19) }}>{item.emoji || '🛍️'}</Text>
+            )}
           </View>
           <View style={{ flex: 1 }}>
             <Text style={[styles.altTitle, { fontSize: rf(13.5) }]}>

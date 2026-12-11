@@ -6,3 +6,6 @@ node_modules
 /.agents
 .claude
 .windsurf
+.combined_browser_session
+/public
+/tests

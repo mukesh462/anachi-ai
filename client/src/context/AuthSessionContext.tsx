@@ -9,12 +9,20 @@ import React, {
 } from 'react';
 
 import { AppLang } from '@/data/nambaKadaiUiData';
+import {
+  authApi,
+  customerApi,
+  CustomerProfile,
+  setAuthToken,
+} from '@/services/apiClient';
 
 const SESSION_STORAGE_KEY = '@anachi-kadai/auth-session';
 
 export interface AuthSession {
   phone: string;
   lang: AppLang;
+  token?: string;
+  customer?: CustomerProfile;
 }
 
 interface AuthSessionContextValue {
@@ -25,6 +33,12 @@ interface AuthSessionContextValue {
   saveSession: (session: AuthSession) => Promise<void>;
   clearSession: () => Promise<void>;
   setLanguage: (lang: AppLang) => Promise<void>;
+  refreshCustomer: () => Promise<CustomerProfile | null>;
+  updateCustomerProfile: (payload: {
+    name?: string;
+    email?: string | null;
+    preferredLang?: AppLang;
+  }) => Promise<CustomerProfile | null>;
 }
 
 const AuthSessionContext = createContext<AuthSessionContextValue | undefined>(
@@ -53,6 +67,7 @@ export function AuthSessionProvider({
     try {
       const savedSession = await AsyncStorage.getItem(SESSION_STORAGE_KEY);
       if (!savedSession) {
+        setAuthToken(null);
         setSession(null);
         return;
       }
@@ -63,6 +78,7 @@ export function AuthSessionProvider({
       } catch {
         console.warn('Discarding malformed saved login session.');
         await AsyncStorage.removeItem(SESSION_STORAGE_KEY);
+        setAuthToken(null);
         setSession(null);
         return;
       }
@@ -70,11 +86,31 @@ export function AuthSessionProvider({
       if (!isAuthSession(parsedSession)) {
         console.warn('Discarding invalid saved login session.');
         await AsyncStorage.removeItem(SESSION_STORAGE_KEY);
+        setAuthToken(null);
         setSession(null);
         return;
       }
 
+      setAuthToken(parsedSession.token ?? null);
       setSession(parsedSession);
+
+      if (parsedSession.token) {
+        try {
+          const freshCustomer = await authApi.getMe();
+          const refreshedSession: AuthSession = {
+            ...parsedSession,
+            lang: freshCustomer.preferredLang || parsedSession.lang,
+            customer: freshCustomer,
+          };
+          await AsyncStorage.setItem(
+            SESSION_STORAGE_KEY,
+            JSON.stringify(refreshedSession)
+          );
+          setSession(refreshedSession);
+        } catch {
+          // Keep locally cached session if backend is temporarily unreachable
+        }
+      }
     } catch (error) {
       console.error('Failed to restore the saved login session.', error);
       setLoadError('Unable to restore your saved sign-in. Please try again.');
@@ -94,6 +130,7 @@ export function AuthSessionProvider({
   }, [loadSession]);
 
   const saveSession = useCallback(async (nextSession: AuthSession) => {
+    setAuthToken(nextSession.token ?? null);
     await AsyncStorage.setItem(
       SESSION_STORAGE_KEY,
       JSON.stringify(nextSession)
@@ -102,14 +139,64 @@ export function AuthSessionProvider({
   }, []);
 
   const clearSession = useCallback(async () => {
+    const hadToken = Boolean(session?.token);
+    setAuthToken(null);
     await AsyncStorage.removeItem(SESSION_STORAGE_KEY);
     setSession(null);
-  }, []);
+    if (hadToken) {
+      authApi.logout().catch(() => {
+        // Ignore network errors on logout
+      });
+    }
+  }, [session?.token]);
 
   const setLanguage = useCallback(
     async (lang: AppLang) => {
       if (!session) return;
-      await saveSession({ ...session, lang });
+      let updatedCustomer = session.customer;
+      if (session.token) {
+        try {
+          updatedCustomer = await customerApi.updateLanguage(lang);
+        } catch {
+          // Fall back to local session update if offline
+        }
+      }
+      await saveSession({
+        ...session,
+        lang,
+        customer: updatedCustomer
+          ? { ...updatedCustomer, preferredLang: lang }
+          : updatedCustomer,
+      });
+    },
+    [saveSession, session]
+  );
+
+  const refreshCustomer = useCallback(async () => {
+    if (!session?.token) return null;
+    const customer = await authApi.getMe();
+    await saveSession({
+      ...session,
+      lang: customer.preferredLang || session.lang,
+      customer,
+    });
+    return customer;
+  }, [saveSession, session]);
+
+  const updateCustomerProfile = useCallback(
+    async (payload: {
+      name?: string;
+      email?: string | null;
+      preferredLang?: AppLang;
+    }) => {
+      if (!session?.token) return null;
+      const updated = await customerApi.updateProfile(payload);
+      await saveSession({
+        ...session,
+        lang: updated.preferredLang || session.lang,
+        customer: updated,
+      });
+      return updated;
     },
     [saveSession, session]
   );
@@ -123,6 +210,8 @@ export function AuthSessionProvider({
       saveSession,
       clearSession,
       setLanguage,
+      refreshCustomer,
+      updateCustomerProfile,
     }),
     [
       session,
@@ -132,6 +221,8 @@ export function AuthSessionProvider({
       saveSession,
       clearSession,
       setLanguage,
+      refreshCustomer,
+      updateCustomerProfile,
     ]
   );
 

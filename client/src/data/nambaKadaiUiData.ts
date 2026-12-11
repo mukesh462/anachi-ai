@@ -9,15 +9,22 @@ export interface UiProduct {
   price: number;
   mrp: number;
   emoji: string;
+  imageUrl?: string;
+  images?: string[];
+  brand?: string;
+  categorySlug?: string;
+  inStock?: boolean;
   tagTa?: string;
   tagEn?: string;
 }
 
 export interface UiCategory {
   id: string;
+  slug?: string;
   ta: string;
   en: string;
   emoji: string;
+  imageUrl?: string;
   target: 'bestseller' | 'rice' | 'dairy' | 'masala' | 'vegfruits';
   bg: string;
 }
@@ -189,41 +196,3 @@ export const HOME_CATEGORIES: UiCategory[] = [
   { id: 'snacks', ta: 'நொறுக்குத்தீனி', en: 'Snacks', emoji: '🥨', target: 'bestseller', bg: '#FAF5FF' },
   { id: 'drinks', ta: 'தேநீர் & காபி', en: 'Tea & Coffee', emoji: '☕', target: 'dairy', bg: '#FEF3C7' },
 ];
-
-export const UI_PRODUCTS: Record<
-  'bestseller' | 'dairy' | 'masala' | 'vegfruits' | 'rice',
-  UiProduct[]
-> = {
-  bestseller: [
-    { id: 'bs1', ta: 'சீரக சம்பா பிரியாணி அரிசி', en: 'Seeraga Samba Briyani Rice', weightTa: '1 கிலோ', weightEn: '1 kg', price: 145, mrp: 175, emoji: '🌾', tagTa: 'சிறப்பு', tagEn: 'BEST' },
-    { id: 'bs2', ta: 'ஆவின் பசும்பால்', en: 'Aavin Full Cream Milk', weightTa: '500 மி.லி', weightEn: '500 ml', price: 30, mrp: 32, emoji: '🥛', tagTa: 'தினசரி', tagEn: 'DAILY' },
-    { id: 'bs3', ta: 'ஆச்சி பிரியாணி மசாலா', en: 'Aachi Briyani Masala', weightTa: '100 கிராம்', weightEn: '100 g', price: 48, mrp: 55, emoji: '🌶️', tagTa: 'பிரபலம்', tagEn: 'HOT' },
-    { id: 'bs4', ta: 'நாட்டு தக்காளி', en: 'Farm Fresh Country Tomato', weightTa: '500 கிராம்', weightEn: '500 g', price: 24, mrp: 35, emoji: '🍅', tagTa: 'புதியது', tagEn: 'FRESH' },
-  ],
-  dairy: [
-    { id: 'd1', ta: 'ஆவின் பசும்பால்', en: 'Aavin Fresh Milk', weightTa: '1 லிட்டர்', weightEn: '1 L', price: 60, mrp: 64, emoji: '🥛' },
-    { id: 'd2', ta: 'கெட்டித் தயிர்', en: 'Thick Farm Curd', weightTa: '400 கிராம்', weightEn: '400 g', price: 38, mrp: 42, emoji: '🥣' },
-    { id: 'd3', ta: 'சுத்தமான பசு நெய்', en: 'Pure Cow Ghee Jar', weightTa: '200 மி.லி', weightEn: '200 ml', price: 155, mrp: 180, emoji: '🧈' },
-    { id: 'd4', ta: 'மலாய் பன்னீர்', en: 'Fresh Malai Paneer', weightTa: '200 கிராம்', weightEn: '200 g', price: 88, mrp: 98, emoji: '🧀' },
-  ],
-  masala: [
-    { id: 'm1', ta: 'சக்தி குழம்பு மிளகாய் தூள்', en: 'Sakthi Kulambu Chilli Powder', weightTa: '200 கிராம்', weightEn: '200 g', price: 68, mrp: 78, emoji: '🌶️' },
-    { id: 'm2', ta: 'கரம் மசாலா தூள்', en: 'Royal Garam Masala', weightTa: '100 கிராம்', weightEn: '100 g', price: 54, mrp: 62, emoji: '🫚' },
-    { id: 'm3', ta: 'சேலம் மஞ்சள் தூள்', en: 'Salem Pure Turmeric Powder', weightTa: '100 கிராம்', weightEn: '100 g', price: 34, mrp: 40, emoji: '🟡' },
-    { id: 'm4', ta: 'பாரம்பரிய சாம்பார் பொடி', en: 'Traditional Sambar Powder', weightTa: '200 கிராம்', weightEn: '200 g', price: 62, mrp: 70, emoji: '🍛' },
-  ],
-  vegfruits: [
-    { id: 'v1', ta: 'சின்ன வெங்காயம்', en: 'Shallots (Small Onion)', weightTa: '500 கிராம்', weightEn: '500 g', price: 38, mrp: 48, emoji: '🧅' },
-    { id: 'v2', ta: 'ஏலக்கி வாழைப்பழம்', en: 'Yelakki Banana Bunch', weightTa: '500 கிராம்', weightEn: '500 g', price: 45, mrp: 55, emoji: '🍌' },
-    { id: 'v3', ta: 'கொத்தமல்லி & புதினா', en: 'Fresh Coriander & Mint', weightTa: '1 கட்டு', weightEn: '1 Bunch', price: 15, mrp: 22, emoji: '🌿' },
-    { id: 'v4', ta: 'சிம்லா ஆப்பிள்', en: 'Shimla Red Apples', weightTa: '4 எண்ணம்', weightEn: '4 pcs', price: 110, mrp: 135, emoji: '🍎' },
-  ],
-  rice: [
-    { id: 'r1', ta: 'இந்தியா கேட் பாஸ்மதி அரிசி', en: 'India Gate Basmati Rice', weightTa: '1 கிலோ', weightEn: '1 kg', price: 135, mrp: 165, emoji: '🍚' },
-    { id: 'r2', ta: 'சீரக சம்பா அரிசி', en: 'Premium Seeraga Samba', weightTa: '1 கிலோ', weightEn: '1 kg', price: 145, mrp: 175, emoji: '🌾' },
-    { id: 'r3', ta: 'பொன்னி புழுங்கல் அரிசி', en: 'Ponni Boiled Rice', weightTa: '5 கிலோ', weightEn: '5 kg', price: 320, mrp: 365, emoji: '🛍️' },
-    { id: 'r4', ta: 'இட்லி அரிசி', en: 'Soft Idli Rice', weightTa: '2 கிலோ', weightEn: '2 kg', price: 112, mrp: 130, emoji: '⚪' },
-  ],
-};
-
-export const ALL_UI_PRODUCTS: UiProduct[] = Object.values(UI_PRODUCTS).flat();

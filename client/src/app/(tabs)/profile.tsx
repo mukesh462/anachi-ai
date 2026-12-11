@@ -13,7 +13,8 @@ export default function ProfileRoute() {
   const [error, setError] = useState<string | null>(null);
   const lang = session?.lang ?? 'en';
   const t = UI_TRANSLATIONS[lang];
-  const displayName = lang === 'ta' ? 'கார்த்திக்' : 'Karthik';
+  const displayName =
+    session?.customer?.name?.trim() || (lang === 'ta' ? 'கார்த்திக்' : 'Karthik');
 
   const toggleLanguage = async () => {
     try {

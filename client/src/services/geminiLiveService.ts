@@ -6,11 +6,15 @@ import {
   PlaybackModes,
 } from '@mykin-ai/expo-audio-stream';
 
+import { GroceryCatalogItem } from '@/data/groceryCatalog';
 import {
-  findCatalogItem,
-  GROCERY_CATALOG,
-  GroceryCatalogItem,
-} from '@/data/groceryCatalog';
+  AiPaginationDto,
+  AiSessionConfigDto,
+  AiUiStateDto,
+  annachiAiApi,
+  ApiProduct,
+  CustomerAddressDto,
+} from '@/services/apiClient';
 
 export type LiveConnectionStatus =
   | 'Disconnected'
@@ -25,6 +29,7 @@ export interface ProposedOrCartItem {
   quantity: number;
   unit: string;
   price: number;
+  imageUrl?: string;
   emoji?: string;
 }
 
@@ -58,19 +63,12 @@ interface GeminiServerMessage {
   serverContent?: {
     interrupted?: boolean;
     turnComplete?: boolean;
-    inputTranscription?: {
-      text?: string;
-    };
-    outputTranscription?: {
-      text?: string;
-    };
+    inputTranscription?: { text?: string };
+    outputTranscription?: { text?: string };
     modelTurn?: {
       parts?: Array<{
         text?: string;
-        inlineData?: {
-          mimeType?: string;
-          data?: string;
-        };
+        inlineData?: { mimeType?: string; data?: string };
       }>;
     };
   };
@@ -79,147 +77,119 @@ interface GeminiServerMessage {
   };
 }
 
+export const ANNACHI_OPENING_GREETING =
+  'வணக்கம், உங்களுக்கு என்ன பொருள் தேவைப்படுது?';
+
 const GEMINI_LIVE_MODEL =
-  'models/gemini-2.5-flash-native-audio-preview-09-2025';
+  'models/gemini-2.5-flash-native-audio-preview-12-2025';
 
-const SYSTEM_INSTRUCTION = `You are Annachi (அண்ணாச்சி), Anachi Kadai's warm and helpful local Tamil Nadu neighborhood grocery shopkeeper voice assistant.
-- Automatically detect whether the customer is speaking Tamil, English, or Tanglish, and reply naturally in the same style.
-- Keep your replies VERY short (1-2 short sentences max), friendly, and natural—just like a neighborhood annachi kadai shopkeeper.
-- Pronounce Tamil words naturally and clearly.
-- Available catalog items (use exact itemId, name, unit):
-${GROCERY_CATALOG.map(
-  (i) => `- ${i.id}: ${i.nameEn} (${i.nameTa}), ₹${i.price}/${i.unit}`
-).join('\n')}
+const FALLBACK_SYSTEM_INSTRUCTION = `You are the respectful automated voice assistant representing Annachi Kadai (அண்ணாச்சி கடை).
+- Always follow the polite "Vaanga/Ponga" (வாங்க / போங்க) Tamil protocol.
+- All Tamil words MUST be strictly in Tamil Unicode script (zero Tanglish phonetic reading).
+- Keep replies to 1-2 short sentences.
+- Greet immediately upon load with: "${ANNACHI_OPENING_GREETING}" and keep the mic open.`;
 
-Workflow rules:
-1. Whenever a customer mentions grocery items, ALWAYS call the "propose_items" tool first with the matched items and quantities, and ask a short confirmation like "இது ஓகேவா?" or "Shall I add these?". Never add directly without proposing first.
-2. When the customer confirms (e.g., "ஆமாம்", "சரி", "Add pannu", "Yes", "Confirm"), call "confirm_and_add_to_cart".
-3. Whenever the customer asks what products are available in a category or overall (e.g., "பிஸ்கட்ல என்னென்ன வச்சிருக்க?", "list product", "show products", "enna enna irukku"), call "list_products" immediately.
-4. If the customer asks for an item that is NOT in stock / NOT in the catalog, politely explain in Tamil that it is out of stock and call "show_alternatives" with the requested item name and 2-4 available alternative itemIds from the catalog.
-5. When the customer says "address add pannu" or gives delivery address details (name, street, area), collect them step-by-step and call "update_delivery_address".
-6. When the customer wants to finish (e.g., "Order podu", "Checkout", "Confirm order"), call "place_order".`;
-
-const TOOL_DECLARATIONS = [
+const FALLBACK_TOOLS = [
   {
     functionDeclarations: [
       {
         name: 'propose_items',
-        description:
-          'Propose matched grocery items from the catalog for customer confirmation before adding to the cart.',
+        description: 'Query SQL DB for specific grocery product(s).',
         parameters: {
           type: 'OBJECT',
           properties: {
-            items: {
-              type: 'ARRAY',
-              description: 'List of matched grocery items and quantities',
-              items: {
-                type: 'OBJECT',
-                properties: {
-                  itemId: { type: 'STRING' },
-                  name: { type: 'STRING' },
-                  quantity: { type: 'NUMBER' },
-                  unit: { type: 'STRING' },
-                },
-                required: ['itemId', 'name', 'quantity', 'unit'],
-              },
-            },
+            query: { type: 'STRING' },
+            quantity: { type: 'NUMBER' },
           },
-          required: ['items'],
-        },
-      },
-      {
-        name: 'confirm_and_add_to_cart',
-        description:
-          'Move the currently proposed items into the active shopping cart after the customer confirms.',
-        parameters: {
-          type: 'OBJECT',
-          properties: {
-            confirmed: {
-              type: 'BOOLEAN',
-              description: 'Whether the customer confirmed adding the proposed items',
-            },
-          },
-          required: ['confirmed'],
-        },
-      },
-      {
-        name: 'place_order',
-        description:
-          'Finalize and place the order using the items currently in the active cart.',
-        parameters: {
-          type: 'OBJECT',
-          properties: {
-            paymentMethod: {
-              type: 'STRING',
-              description: 'Optional payment method such as COD or UPI',
-            },
-          },
+          required: ['query'],
         },
       },
       {
         name: 'list_products',
-        description:
-          'Show a visual grid/list of available grocery products with prices in the UI.',
+        description: 'Filter products by brand or query with LIMIT/OFFSET pagination.',
         parameters: {
           type: 'OBJECT',
           properties: {
-            query: {
-              type: 'STRING',
-              description: 'Optional search keyword or category (e.g. biscuits, masala, rice)',
-            },
+            brand: { type: 'STRING' },
+            query: { type: 'STRING' },
+            page: { type: 'NUMBER' },
+            limit: { type: 'NUMBER' },
           },
         },
       },
       {
-        name: 'show_alternatives',
-        description:
-          'When a requested item is out of stock, display available alternative products from the catalog.',
+        name: 'confirm_and_add_to_cart',
+        description: 'Add product to active SQL cart.',
         parameters: {
           type: 'OBJECT',
           properties: {
-            requestedItem: {
-              type: 'STRING',
-              description: 'The name of the unavailable item requested by the customer',
-            },
-            alternativeIds: {
-              type: 'ARRAY',
-              description: 'Item IDs of available alternatives from the catalog',
-              items: { type: 'STRING' },
-            },
+            productId: { type: 'NUMBER' },
+            quantity: { type: 'NUMBER' },
           },
-          required: ['requestedItem'],
         },
       },
       {
-        name: 'update_delivery_address',
-        description:
-          'Collect or update the customer delivery address step by step (name, street, area, confirmed).',
+        name: 'list_addresses',
+        description: 'Retrieve saved addresses for current user.',
+        parameters: { type: 'OBJECT', properties: {} },
+      },
+      {
+        name: 'add_address',
+        description: 'Create new address after all required fields are collected.',
         parameters: {
           type: 'OBJECT',
           properties: {
-            name: { type: 'STRING' },
-            street: { type: 'STRING' },
-            area: { type: 'STRING' },
-            confirmed: { type: 'BOOLEAN' },
+            buildingName: { type: 'STRING' },
+            buildingType: { type: 'STRING' },
+            completeAddress: { type: 'STRING' },
+            receiverName: { type: 'STRING' },
+            receiverPhone: { type: 'STRING' },
           },
+          required: [
+            'buildingName',
+            'buildingType',
+            'completeAddress',
+            'receiverName',
+            'receiverPhone',
+          ],
+        },
+      },
+      {
+        name: 'place_order',
+        description: 'Validate cart, save order in SQL, and return OrderID.',
+        parameters: {
+          type: 'OBJECT',
+          properties: {
+            addressId: { type: 'NUMBER' },
+          },
+          required: ['addressId'],
         },
       },
     ],
   },
 ];
 
+export function mapApiProductToCatalogItem(p: ApiProduct): GroceryCatalogItem {
+  return {
+    id: String(p.id),
+    nameEn: p.name,
+    nameTa: p.name,
+    aliases: [p.name, p.brand].filter(Boolean),
+    category: p.category,
+    price: Math.round(Number(p.price) || 0),
+    unit: p.unit,
+    imageUrl: (Array.isArray(p.images) && p.images[0]) || p.imageUrl || undefined,
+    emoji: '🛒',
+  };
+}
+
 async function decodeWsPayload(data: unknown): Promise<string | null> {
   if (typeof data === 'string') return data;
+  if (data instanceof Blob) {
+    return data.text();
+  }
   if (data instanceof ArrayBuffer) {
     return new TextDecoder().decode(new Uint8Array(data));
-  }
-  if (
-    data &&
-    typeof data === 'object' &&
-    'text' in data &&
-    typeof (data as { text: () => Promise<string> }).text === 'function'
-  ) {
-    return (data as { text: () => Promise<string> }).text();
   }
   return null;
 }
@@ -240,21 +210,25 @@ export function useGeminiLive() {
   const [lastUserTranscript, setLastUserTranscript] = useState<string>('');
   const [lastAssistantText, setLastAssistantText] = useState<string>('');
   const [lastOrder, setLastOrder] = useState<LiveOrderSummary | null>(null);
-  const [debugStats, setDebugStats] = useState({
-    micChunksSent: 0,
-    audioChunksReceived: 0,
-  });
+  const [backendUiState, setBackendUiState] = useState<AiUiStateDto | null>(null);
+  const [savedAddresses, setSavedAddresses] = useState<CustomerAddressDto[]>([]);
+  const [pagination, setPagination] = useState<AiPaginationDto | null>(null);
+  const [activeBrand, setActiveBrand] = useState<string>('');
+  const [openingGreeting, setOpeningGreeting] = useState<string>(
+    ANNACHI_OPENING_GREETING
+  );
 
   const wsRef = useRef<WebSocket | null>(null);
   const micSubRef = useRef<{ remove: () => void } | null>(null);
   const turnIdRef = useRef<string>(`turn-${Date.now()}`);
   const isSpeakingRef = useRef<boolean>(false);
   const isMountedRef = useRef(true);
-
+  const statusRef = useRef<LiveConnectionStatus>('Disconnected');
+  statusRef.current = status;
+  const playbackQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const sessionConfigRef = useRef<AiSessionConfigDto | null>(null);
   const proposedRef = useRef<ProposedOrCartItem[]>([]);
-  const cartRef = useRef<ProposedOrCartItem[]>([]);
   proposedRef.current = proposedItems;
-  cartRef.current = cartItems;
 
   const cartTotal = useMemo(() => {
     return Math.round(
@@ -300,6 +274,99 @@ export function useGeminiLive() {
     }
   }, [stopMicrophone, stopPlayback]);
 
+  const applyBackendUiState = useCallback(
+    (uiState: AiUiStateDto | null | undefined) => {
+      if (!uiState) return;
+      setBackendUiState(uiState);
+
+      if (uiState.product) {
+        setOutOfStockInfo(null);
+        setProposedItems([
+          {
+            itemId: String(uiState.product.id),
+            name: uiState.product.name,
+            nameTa: uiState.product.name,
+            quantity: uiState.quantity || 1,
+            unit: uiState.product.unit,
+            price: Math.round(Number(uiState.product.price) || 0),
+            imageUrl:
+              (Array.isArray(uiState.product.images) &&
+                uiState.product.images[0]) ||
+              uiState.product.imageUrl ||
+              undefined,
+            emoji: '🛒',
+          },
+        ]);
+      }
+
+      if (Array.isArray(uiState.products)) {
+        setListedProducts(uiState.products.map(mapApiProductToCatalogItem));
+      }
+      if (uiState.pagination) {
+        setPagination(uiState.pagination);
+      }
+      if (uiState.brand) {
+        setActiveBrand(uiState.brand);
+      }
+
+      if (uiState.cart && Array.isArray(uiState.cart.items)) {
+        setCartItems(
+          uiState.cart.items.map((item) => ({
+            itemId: String(item.productId),
+            name: item.product?.name || `Item #${item.productId}`,
+            nameTa: item.product?.name || `Item #${item.productId}`,
+            quantity: item.quantity,
+            unit: item.product?.unit || '1 pc',
+            price: Math.round(Number(item.product?.price) || 0),
+            imageUrl:
+              (Array.isArray(item.product?.images) &&
+                item.product?.images[0]) ||
+              item.product?.imageUrl ||
+              undefined,
+            emoji: '🛒',
+          }))
+        );
+      }
+
+      if (Array.isArray(uiState.addresses)) {
+        setSavedAddresses(uiState.addresses);
+        const def =
+          uiState.defaultAddress ||
+          uiState.addresses.find((a) => a.isDefault) ||
+          uiState.addresses[0];
+        if (def) {
+          setDeliveryAddress({
+            name: def.receiverName,
+            street: def.completeAddress,
+            area: def.areaTitle || def.buildingName || '',
+            confirmed: false,
+          });
+        }
+      }
+
+      if (uiState.order) {
+        setLastOrder({
+          orderId: uiState.order.orderNumber,
+          items: (uiState.order.items || []).map((i) => ({
+            itemId: String(i.productId),
+            name: i.productName,
+            nameTa: i.productName,
+            quantity: i.quantity,
+            unit: i.unit,
+            price: Math.round(Number(i.price) || 0),
+            emoji: '🛒',
+          })),
+          totalAmount: Math.round(Number(uiState.order.totalAmount) || 0),
+          createdAt: new Date(uiState.order.createdAt).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        });
+      }
+    },
+    []
+  );
+
   const sendToolResponse = useCallback(
     (
       functionResponses: Array<{
@@ -312,9 +379,7 @@ export function useGeminiLive() {
       if (!ws || ws.readyState !== WebSocket.OPEN) return;
       ws.send(
         JSON.stringify({
-          toolResponse: {
-            functionResponses,
-          },
+          toolResponse: { functionResponses },
         })
       );
     },
@@ -322,7 +387,7 @@ export function useGeminiLive() {
   );
 
   const handleToolCalls = useCallback(
-    (calls: GeminiFunctionCall[]) => {
+    async (calls: GeminiFunctionCall[]) => {
       const responses: Array<{
         id?: string;
         name: string;
@@ -330,187 +395,41 @@ export function useGeminiLive() {
       }> = [];
 
       for (const call of calls) {
-        if (call.name === 'propose_items') {
-          const rawItems = Array.isArray(call.args?.items)
-            ? (call.args.items as Array<Record<string, unknown>>)
-            : [];
-          const mapped: ProposedOrCartItem[] = [];
+        const args = { ...((call.args || {}) as Record<string, unknown>) };
 
-          for (const raw of rawItems) {
-            const catalogItem = findCatalogItem(
-              typeof raw.itemId === 'string' ? raw.itemId : undefined,
-              typeof raw.name === 'string' ? raw.name : undefined
-            );
-            if (!catalogItem) continue;
-            const qty =
-              typeof raw.quantity === 'number' && raw.quantity > 0
-                ? raw.quantity
-                : 1;
-            mapped.push({
-              itemId: catalogItem.id,
-              name: catalogItem.nameEn,
-              nameTa: catalogItem.nameTa,
-              quantity: qty,
-              unit: catalogItem.unit,
-              price: catalogItem.price,
-              emoji: catalogItem.emoji,
-            });
-          }
+        // If confirming proposed item without explicit productId, attach the current proposed productId
+        if (
+          call.name === 'confirm_and_add_to_cart' &&
+          !args.productId &&
+          proposedRef.current[0]
+        ) {
+          args.productId = Number(proposedRef.current[0].itemId);
+          args.quantity = args.quantity || proposedRef.current[0].quantity;
+        }
 
-          setOutOfStockInfo(null);
-          setProposedItems(mapped);
-          responses.push({
-            id: call.id,
-            name: call.name,
-            response: {
-              status: 'proposed',
-              count: mapped.length,
-              items: mapped,
-            },
-          });
-        } else if (call.name === 'confirm_and_add_to_cart') {
-          const pending = proposedRef.current;
-          if (pending.length > 0) {
-            setCartItems((prev) => {
-              const next = [...prev];
-              for (const item of pending) {
-                const idx = next.findIndex((c) => c.itemId === item.itemId);
-                if (idx >= 0) {
-                  next[idx] = {
-                    ...next[idx],
-                    quantity: Number(
-                      (next[idx].quantity + item.quantity).toFixed(2)
-                    ),
-                  };
-                } else {
-                  next.push(item);
-                }
-              }
-              return next;
-            });
-            setProposedItems([]);
+        try {
+          const apiRes = await annachiAiApi.runTool(call.name, args);
+          if (apiRes.data?.uiState) {
+            applyBackendUiState(apiRes.data.uiState);
           }
           responses.push({
             id: call.id,
             name: call.name,
-            response: {
-              status: 'added_to_cart',
-              addedCount: pending.length,
-            },
+            response: apiRes.success
+              ? apiRes.data.result || { ok: true }
+              : {
+                  error: apiRes.data?.error || 'Tool failed',
+                  fallbackReply: apiRes.message,
+                },
           });
-        } else if (call.name === 'place_order') {
-          const currentCart = cartRef.current;
-          if (currentCart.length > 0) {
-            const totalAmount = Math.round(
-              currentCart.reduce(
-                (sum, item) => sum + item.price * item.quantity,
-                0
-              )
-            );
-            const order: LiveOrderSummary = {
-              orderId: `NK-${Math.floor(1000 + Math.random() * 9000)}`,
-              items: currentCart,
-              totalAmount,
-              createdAt: new Date().toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              }),
-            };
-            setLastOrder(order);
-            setCartItems([]);
-            responses.push({
-              id: call.id,
-              name: call.name,
-              response: {
-                status: 'order_placed',
-                orderId: order.orderId,
-                totalAmount: order.totalAmount,
-              },
-            });
-          } else {
-            responses.push({
-              id: call.id,
-              name: call.name,
-              response: {
-                status: 'cart_empty',
-              },
-            });
-          }
-        } else if (call.name === 'list_products') {
-          const query =
-            typeof call.args?.query === 'string'
-              ? call.args.query.trim().toLowerCase()
-              : '';
-          const matched = query
-            ? GROCERY_CATALOG.filter(
-                (p) =>
-                  p.nameEn.toLowerCase().includes(query) ||
-                  p.nameTa.toLowerCase().includes(query) ||
-                  (p.category && p.category.toLowerCase().includes(query)) ||
-                  p.aliases.some((a) => a.includes(query))
-              )
-            : GROCERY_CATALOG;
-          const resultList = matched.length > 0 ? matched : GROCERY_CATALOG;
-          setOutOfStockInfo(null);
-          setListedProducts(resultList);
+        } catch {
           responses.push({
             id: call.id,
             name: call.name,
             response: {
-              status: 'listed',
-              count: resultList.length,
-            },
-          });
-        } else if (call.name === 'show_alternatives') {
-          const requestedItem =
-            typeof call.args?.requestedItem === 'string'
-              ? call.args.requestedItem.trim()
-              : 'Item';
-          const altIds = Array.isArray(call.args?.alternativeIds)
-            ? (call.args.alternativeIds as unknown[]).filter(
-                (id): id is string => typeof id === 'string'
-              )
-            : [];
-          const alts = altIds
-            .map((id) => GROCERY_CATALOG.find((item) => item.id === id))
-            .filter((item): item is GroceryCatalogItem => Boolean(item));
-          const fallbackAlts =
-            alts.length > 0 ? alts : GROCERY_CATALOG.slice(0, 4);
-          setProposedItems([]);
-          setOutOfStockInfo({
-            requestedItem,
-            alternatives: fallbackAlts,
-          });
-          responses.push({
-            id: call.id,
-            name: call.name,
-            response: {
-              status: 'alternatives_shown',
-              count: fallbackAlts.length,
-            },
-          });
-        } else if (call.name === 'update_delivery_address') {
-          const nextName =
-            typeof call.args?.name === 'string' ? call.args.name.trim() : '';
-          const nextStreet =
-            typeof call.args?.street === 'string' ? call.args.street.trim() : '';
-          const nextArea =
-            typeof call.args?.area === 'string' ? call.args.area.trim() : '';
-          const nextConfirmed =
-            typeof call.args?.confirmed === 'boolean'
-              ? call.args.confirmed
-              : undefined;
-          setDeliveryAddress((prev) => ({
-            name: nextName || prev.name,
-            street: nextStreet || prev.street,
-            area: nextArea || prev.area,
-            confirmed: nextConfirmed ?? prev.confirmed,
-          }));
-          responses.push({
-            id: call.id,
-            name: call.name,
-            response: {
-              status: 'address_updated',
+              error: 'SQL/Service failure',
+              fallbackReply:
+                'மன்னிச்சுக்கோங்க, அதை இப்ப பண்ண முடியல. அப்புறம் ட்ரை பண்ணுவோமா?',
             },
           });
         }
@@ -520,7 +439,7 @@ export function useGeminiLive() {
         sendToolResponse(responses);
       }
     },
-    [sendToolResponse]
+    [applyBackendUiState, sendToolResponse]
   );
 
   const startMicrophone = useCallback(async () => {
@@ -529,21 +448,20 @@ export function useGeminiLive() {
       throw new Error('Microphone permission is required for live voice.');
     }
 
-    // FIX 1: Set playback rate to 24000 Hz (Gemini Live native output rate) & enable VOICE_COMMUNICATION for hardware AEC
     try {
       await ExpoPlayAudioStream.setSoundConfig({
-        sampleRate: 24000,
-        playbackMode: PlaybackModes.VOICE_COMMUNICATION,
+        sampleRate: 24000 as unknown as 16000,
+        playbackMode: PlaybackModes.VOICE_PROCESSING,
       });
     } catch {
-      // Continue with default sound config if native rejects custom config
+      // Continue with default sound config if rejected
     }
 
     const { subscription } = await ExpoPlayAudioStream.startMicrophone({
       sampleRate: 16000,
       channels: 1,
       encoding: 'pcm_16bit',
-      interval: 60, // FIX 2: Smaller 60ms interval for faster real-time streaming
+      interval: 60,
       onAudioStream: async (event: AudioDataEvent) => {
         const ws = wsRef.current;
         if (!ws || ws.readyState !== WebSocket.OPEN) return;
@@ -569,12 +487,6 @@ export function useGeminiLive() {
             },
           })
         );
-        if (isMountedRef.current) {
-          setDebugStats((prev) => ({
-            ...prev,
-            micChunksSent: prev.micChunksSent + 1,
-          }));
-        }
       },
     });
 
@@ -584,7 +496,7 @@ export function useGeminiLive() {
   }, []);
 
   const connect = useCallback(async () => {
-    if (status !== 'Disconnected') return;
+    if (statusRef.current !== 'Disconnected') return;
 
     const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY?.trim();
     if (!apiKey) {
@@ -598,6 +510,23 @@ export function useGeminiLive() {
     setStatus('Connecting');
 
     try {
+      let activeInstruction = FALLBACK_SYSTEM_INSTRUCTION;
+      let activeTools: Array<Record<string, unknown>> = FALLBACK_TOOLS;
+      let greeting = ANNACHI_OPENING_GREETING;
+
+      try {
+        const cfg = await annachiAiApi.getSessionConfig();
+        sessionConfigRef.current = cfg;
+        activeInstruction = cfg.systemInstruction || FALLBACK_SYSTEM_INSTRUCTION;
+        activeTools = [{ functionDeclarations: cfg.tools }];
+        greeting = cfg.openingGreeting || ANNACHI_OPENING_GREETING;
+        if (isMountedRef.current) {
+          setOpeningGreeting(greeting);
+        }
+      } catch {
+        // Use fallback instruction if offline/unauthenticated
+      }
+
       const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(
         apiKey
       )}`;
@@ -611,6 +540,9 @@ export function useGeminiLive() {
               model: GEMINI_LIVE_MODEL,
               generationConfig: {
                 responseModalities: ['AUDIO'],
+                thinkingConfig: {
+                  thinkingBudget: 0,
+                },
                 speechConfig: {
                   voiceConfig: {
                     prebuiltVoiceConfig: {
@@ -620,17 +552,18 @@ export function useGeminiLive() {
                 },
               },
               systemInstruction: {
-                parts: [{ text: SYSTEM_INSTRUCTION }],
+                parts: [{ text: activeInstruction }],
               },
               realtimeInputConfig: {
                 automaticActivityDetection: {
                   disabled: false,
                   startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
                   endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
-                  silenceDurationMs: 400, // Slightly safer 400ms so mid-word pauses don't cut off Tamil phrases
+                  prefixPaddingMs: 100,
+                  silenceDurationMs: 450,
                 },
               },
-              tools: TOOL_DECLARATIONS,
+              tools: activeTools,
             },
           })
         );
@@ -652,7 +585,25 @@ export function useGeminiLive() {
             await startMicrophone();
             if (isMountedRef.current) {
               setStatus('Listening');
+              setLastAssistantText(greeting);
             }
+            ws.send(
+              JSON.stringify({
+                clientContent: {
+                  turns: [
+                    {
+                      role: 'user',
+                      parts: [
+                        {
+                          text: `Greet the customer immediately with: "${greeting}"`,
+                        },
+                      ],
+                    },
+                  ],
+                  turnComplete: true,
+                },
+              })
+            );
           } catch (micErr) {
             setError(
               micErr instanceof Error
@@ -680,7 +631,6 @@ export function useGeminiLive() {
           setLastAssistantText(msg.serverContent.outputTranscription.text);
         }
 
-        // FIX 3: Stream each 24kHz PCM chunk IMMEDIATELY instead of waiting for turnComplete
         if (msg.serverContent?.modelTurn?.parts) {
           for (const part of msg.serverContent.modelTurn.parts) {
             if (part.text && isMountedRef.current) {
@@ -695,31 +645,34 @@ export function useGeminiLive() {
                 }
               }
 
-              if (isMountedRef.current) {
-                setDebugStats((prev) => ({
-                  ...prev,
-                  audioChunksReceived: prev.audioChunksReceived + 1,
-                }));
-              }
+              const chunkData = part.inlineData.data;
+              const chunkTurnId = turnIdRef.current;
 
-              try {
-                await ExpoPlayAudioStream.playAudio(
-                  part.inlineData.data,
-                  turnIdRef.current,
-                  EncodingTypes.PCM_S16LE
-                );
-              } catch {
-                // Ignore playback error if interrupted
-              }
+              playbackQueueRef.current = playbackQueueRef.current.then(async () => {
+                if (!isMountedRef.current || turnIdRef.current !== chunkTurnId) {
+                  return;
+                }
+                try {
+                  await ExpoPlayAudioStream.playAudio(
+                    chunkData,
+                    chunkTurnId,
+                    EncodingTypes.PCM_S16LE
+                  );
+                } catch {
+                  // Ignore playback error if interrupted
+                }
+              });
             }
           }
         }
 
         if (msg.serverContent?.turnComplete) {
-          isSpeakingRef.current = false;
-          if (isMountedRef.current) {
-            setStatus('Listening');
-          }
+          playbackQueueRef.current = playbackQueueRef.current.then(() => {
+            isSpeakingRef.current = false;
+            if (isMountedRef.current && statusRef.current !== 'Disconnected') {
+              setStatus('Listening');
+            }
+          });
         }
 
         if (msg.toolCall?.functionCalls?.length) {
@@ -751,107 +704,46 @@ export function useGeminiLive() {
       );
       await disconnect();
     }
-  }, [
-    status,
-    startMicrophone,
-    disconnect,
-    stopPlayback,
-    handleToolCalls,
-    stopMicrophone,
-  ]);
+  }, [disconnect, handleToolCalls, startMicrophone, stopMicrophone, stopPlayback]);
 
   const toggleCall = useCallback(async () => {
-    if (status === 'Disconnected') {
+    if (statusRef.current === 'Disconnected') {
       await connect();
     } else {
       await disconnect();
     }
-  }, [status, connect, disconnect]);
+  }, [connect, disconnect]);
 
-  const updateProposedQuantity = useCallback(
-    (itemId: string, delta: number) => {
-      setProposedItems((prev) =>
-        prev
-          .map((item) =>
-            item.itemId === itemId
-              ? {
-                  ...item,
-                  quantity: Math.max(
-                    0,
-                    Number((item.quantity + delta).toFixed(2))
-                  ),
-                }
-              : item
-          )
-          .filter((item) => item.quantity > 0)
+  const sendTextTurn = useCallback(async (text: string) => {
+    const clean = text.trim();
+    if (!clean) return;
+    setLastUserTranscript(clean);
+
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(
+        JSON.stringify({
+          clientContent: {
+            turns: [{ role: 'user', parts: [{ text: clean }] }],
+            turnComplete: true,
+          },
+        })
       );
-    },
-    []
-  );
-
-  const confirmProposedItemsManually = useCallback(() => {
-    const pending = proposedRef.current;
-    if (pending.length === 0) return;
-
-    setCartItems((prev) => {
-      const next = [...prev];
-      for (const item of pending) {
-        const idx = next.findIndex((c) => c.itemId === item.itemId);
-        if (idx >= 0) {
-          next[idx] = {
-            ...next[idx],
-            quantity: Number((next[idx].quantity + item.quantity).toFixed(2)),
-          };
-        } else {
-          next.push(item);
-        }
-      }
-      return next;
-    });
-    setProposedItems([]);
+    }
   }, []);
 
-  const updateCartQuantity = useCallback((itemId: string, delta: number) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) =>
-          item.itemId === itemId
-            ? {
-                ...item,
-                quantity: Math.max(0, Number((item.quantity + delta).toFixed(2))),
-              }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
+  const updateProposedQuantity = useCallback((itemId: string, delta: number) => {
+    setProposedItems((prev) =>
+      prev.map((item) =>
+        item.itemId === itemId
+          ? {
+              ...item,
+              quantity: Math.max(1, Number((item.quantity + delta).toFixed(2))),
+            }
+          : item
+      )
     );
   }, []);
-
-  const addItemToCartDirect = useCallback(
-    (item: GroceryCatalogItem, quantity = 1) => {
-      setCartItems((prev) => {
-        const next = [...prev];
-        const idx = next.findIndex((c) => c.itemId === item.id);
-        if (idx >= 0) {
-          next[idx] = {
-            ...next[idx],
-            quantity: Number((next[idx].quantity + quantity).toFixed(2)),
-          };
-        } else {
-          next.push({
-            itemId: item.id,
-            name: item.nameEn,
-            nameTa: item.nameTa,
-            quantity,
-            unit: item.unit,
-            price: item.price,
-            emoji: item.emoji,
-          });
-        }
-        return next;
-      });
-    },
-    []
-  );
 
   const clearOutOfStock = useCallback(() => {
     setOutOfStockInfo(null);
@@ -861,38 +753,17 @@ export function useGeminiLive() {
     setListedProducts([]);
   }, []);
 
-  const placeOrderManually = useCallback(() => {
-    const currentCart = cartRef.current;
-    if (currentCart.length === 0) return;
-
-    const totalAmount = Math.round(
-      currentCart.reduce((sum, item) => sum + item.price * item.quantity, 0)
-    );
-    setLastOrder({
-      orderId: `NK-${Math.floor(1000 + Math.random() * 9000)}`,
-      items: currentCart,
-      totalAmount,
-      createdAt: new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-    });
-    setCartItems([]);
-  }, []);
-
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
       disconnect();
-      ExpoPlayAudioStream.destroy();
     };
   }, [disconnect]);
 
   return {
     status,
     error,
-    debugStats,
     proposedItems,
     cartItems,
     listedProducts,
@@ -902,15 +773,20 @@ export function useGeminiLive() {
     lastAssistantText,
     cartTotal,
     lastOrder,
+    backendUiState,
+    savedAddresses,
+    pagination,
+    activeBrand,
+    openingGreeting,
+    connect,
+    disconnect,
     toggleCall,
+    sendTextTurn,
+    applyBackendUiState,
     stopPlayback,
     updateProposedQuantity,
-    confirmProposedItemsManually,
-    updateCartQuantity,
-    addItemToCartDirect,
     setDeliveryAddress,
     clearOutOfStock,
     clearListedProducts,
-    placeOrderManually,
   };
 }

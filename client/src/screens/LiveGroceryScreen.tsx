@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import {
   BackHandler,
@@ -29,12 +29,11 @@ import {
   SingleProductConfirmView,
   WelcomeIdleView,
 } from '@/components/ai/AnachiDynamicViews';
-import { GROCERY_CATALOG, GroceryCatalogItem } from '@/data/groceryCatalog';
+import { GroceryCatalogItem } from '@/data/groceryCatalog';
+import { annachiAiApi } from '@/services/apiClient';
 import {
-  DeliveryAddressState,
-  LiveOrderSummary,
-  OutOfStockState,
-  ProposedOrCartItem,
+  ANNACHI_OPENING_GREETING,
+  useGeminiLive,
 } from '@/services/geminiLiveService';
 import { useResponsive } from '@/utils/responsive';
 
@@ -42,29 +41,60 @@ export function LiveGroceryScreen() {
   const router = useRouter();
   const { rs, rf } = useResponsive();
 
+  const {
+    status,
+    error,
+    proposedItems,
+    cartItems,
+    listedProducts,
+    outOfStockInfo,
+    deliveryAddress,
+    lastUserTranscript,
+    lastAssistantText,
+    cartTotal,
+    lastOrder,
+    backendUiState,
+    savedAddresses,
+    pagination,
+    activeBrand,
+    openingGreeting,
+    connect,
+    disconnect,
+    toggleCall,
+    sendTextTurn,
+    applyBackendUiState,
+    updateProposedQuantity,
+    setDeliveryAddress,
+    clearOutOfStock,
+    clearListedProducts,
+  } = useGeminiLive();
+
   const [displayMode, setDisplayMode] = useState<AiDisplayMode>('welcome');
-  const [isListeningUi, setIsListeningUi] = useState(false);
   const [activeQuery, setActiveQuery] = useState('');
-  const [proposedItems, setProposedItems] = useState<ProposedOrCartItem[]>([]);
-  const [listedProducts, setListedProducts] = useState<GroceryCatalogItem[]>([]);
-  const [outOfStockInfo, setOutOfStockInfo] = useState<OutOfStockState | null>(null);
-  const [cartItems, setCartItems] = useState<ProposedOrCartItem[]>([]);
-  const [deliveryAddress, setDeliveryAddress] = useState<DeliveryAddressState>({
-    name: '',
-    street: '',
-    area: '',
-    confirmed: false,
-  });
-  const [lastOrder, setLastOrder] = useState<LiveOrderSummary | null>(null);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
 
-  const cartTotal = useMemo(
-    () =>
-      Math.round(
-        cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
-      ),
-    [cartItems]
-  );
+  const isConnected = status !== 'Disconnected';
+  const isListeningUi = status === 'Listening';
+  const isSpeakingUi = status === 'Maya Speaking';
+
+  // Auto-connect on screen load so Annachi greets immediately and keeps mic active
+  useEffect(() => {
+    connect();
+  }, [connect]);
+
+  // Sync backend UI state transitions from voice or text tool calls
+  useEffect(() => {
+    const nextMode = backendUiState?.mode || backendUiState?.displayMode;
+    if (nextMode) {
+      setDisplayMode(nextMode);
+    }
+  }, [backendUiState]);
+
+  useEffect(() => {
+    if (lastUserTranscript) {
+      setActiveQuery(lastUserTranscript);
+    }
+  }, [lastUserTranscript]);
 
   // Handle Android hardware back button with "Are you sure?" modal
   useEffect(() => {
@@ -75,186 +105,154 @@ export function LiveGroceryScreen() {
     return () => sub.remove();
   }, []);
 
-  const handleExitConfirmed = useCallback(() => {
+  const handleExitConfirmed = useCallback(async () => {
     setShowExitConfirm(false);
-    setIsListeningUi(false);
+    await disconnect();
     if (router.canGoBack()) {
       router.back();
     } else {
       router.replace('/');
     }
-  }, [router]);
+  }, [disconnect, router]);
 
-  const handleStartSpeaking = useCallback(() => {
-    setIsListeningUi(true);
-    setActiveQuery('ஆச்சி சிக்கன் மசாலா 100g இருக்கா?');
+  const handleStartSpeaking = useCallback(async () => {
+    if (status === 'Disconnected') {
+      await connect();
+    }
     setDisplayMode('listening');
-  }, []);
+  }, [status, connect]);
 
-  const handleSelectSuggestion = useCallback((prompt: string) => {
-    setActiveQuery(prompt);
-    setIsListeningUi(false);
-    setOutOfStockInfo(null);
-    setListedProducts([]);
-    setProposedItems([]);
-
-    if (prompt.includes('சிக்கன் மசாலா')) {
-      const masala = GROCERY_CATALOG.find(
-        (i) => i.id === 'aachi-chicken-masala'
-      );
-      if (masala) {
-        setProposedItems([
-          {
-            itemId: masala.id,
-            name: masala.nameEn,
-            nameTa: masala.nameTa,
-            quantity: 1,
-            unit: masala.unit,
-            price: masala.price,
-            emoji: masala.emoji,
-          },
-        ]);
-        setDisplayMode('single_product');
-        return;
-      }
-    }
-
-    if (prompt.includes('பிஸ்கட்ல')) {
-      const biscuits = GROCERY_CATALOG.filter(
-        (i) => i.category === 'biscuits'
-      );
-      setListedProducts(biscuits);
-      setDisplayMode('category_grid');
-      return;
-    }
-
-    // Out-of-stock alternative flow
-    const alternatives = GROCERY_CATALOG.filter(
-      (i) => i.category === 'biscuits'
-    );
-    setOutOfStockInfo({
-      requestedItem: 'பட்டர் பிஸ்கட் (Butter Biscuit)',
-      alternatives,
-    });
-    setDisplayMode('alternatives');
-  }, []);
-
-  const handleUpdateSingleQty = useCallback((delta: number) => {
-    setProposedItems((prev) =>
-      prev.map((item) => ({
-        ...item,
-        quantity: Math.max(1, item.quantity + delta),
-      }))
-    );
-  }, []);
-
-  const addCatalogItemToCart = useCallback(
-    (item: GroceryCatalogItem, quantity = 1) => {
-      setCartItems((prev) => {
-        const next = [...prev];
-        const idx = next.findIndex((c) => c.itemId === item.id);
-        if (idx >= 0) {
-          next[idx] = {
-            ...next[idx],
-            quantity: Number((next[idx].quantity + quantity).toFixed(2)),
-          };
-        } else {
-          next.push({
-            itemId: item.id,
-            name: item.nameEn,
-            nameTa: item.nameTa,
-            quantity,
-            unit: item.unit,
-            price: item.price,
-            emoji: item.emoji,
-          });
-        }
-        return next;
-      });
+  const handleSelectSuggestion = useCallback(
+    async (prompt: string) => {
+      setActiveQuery(prompt);
+      setDisplayMode('listening');
+      await sendTextTurn(prompt);
     },
-    []
+    [sendTextTurn]
   );
 
-  const handleConfirmSingleProduct = useCallback(() => {
+  const handleUpdateSingleQty = useCallback(
+    (delta: number) => {
+      const target = proposedItems[0];
+      if (!target) return;
+      updateProposedQuantity(target.itemId, delta);
+    },
+    [proposedItems, updateProposedQuantity]
+  );
+
+  const handleConfirmSingleProduct = useCallback(async () => {
     const target = proposedItems[0];
-    if (target) {
-      const catalogMatch = GROCERY_CATALOG.find((c) => c.id === target.itemId);
-      if (catalogMatch) {
-        addCatalogItemToCart(catalogMatch, target.quantity);
+    if (!target) return;
+    try {
+      const res = await annachiAiApi.runTool('confirm_and_add_to_cart', {
+        productId: Number(target.itemId),
+        quantity: target.quantity,
+      });
+      if (res.data?.uiState) {
+        applyBackendUiState(res.data.uiState);
       }
-      setProposedItems([]);
+      setDisplayMode('summary');
+    } catch {
+      setDisplayMode('summary');
     }
-    setDisplayMode('cart');
-  }, [proposedItems, addCatalogItemToCart]);
+  }, [proposedItems, applyBackendUiState]);
 
   const handleAddFromGridOrAlt = useCallback(
-    (item: GroceryCatalogItem) => {
-      addCatalogItemToCart(item, 1);
-      setListedProducts([]);
-      setOutOfStockInfo(null);
-      setDisplayMode('cart');
+    async (item: GroceryCatalogItem, quantity = 1) => {
+      try {
+        const res = await annachiAiApi.runTool('confirm_and_add_to_cart', {
+          productId: Number(item.id),
+          quantity,
+        });
+        if (res.data?.uiState) {
+          applyBackendUiState(res.data.uiState);
+        }
+        clearListedProducts();
+        clearOutOfStock();
+        setDisplayMode('summary');
+      } catch {
+        setDisplayMode('summary');
+      }
     },
-    [addCatalogItemToCart]
+    [applyBackendUiState, clearListedProducts, clearOutOfStock]
   );
 
-  const handleUpdateCartQty = useCallback((itemId: string, delta: number) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) =>
-          item.itemId === itemId
-            ? {
-                ...item,
-                quantity: Math.max(0, Number((item.quantity + delta).toFixed(2))),
-              }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
-    );
-  }, []);
+  const handleLoadMoreBrandProducts = useCallback(async () => {
+    if (!activeBrand || !pagination?.hasNextPage) return;
+    try {
+      const res = await annachiAiApi.runTool('list_products', {
+        brand: activeBrand,
+        page: pagination.page + 1,
+        limit: pagination.limit,
+      });
+      if (res.data?.uiState) {
+        applyBackendUiState(res.data.uiState);
+      }
+    } catch {
+      // Handled gracefully
+    }
+  }, [activeBrand, pagination, applyBackendUiState]);
+
+  const handleUpdateCartQty = useCallback(
+    async (itemId: string, delta: number) => {
+      const existing = cartItems.find((c) => c.itemId === itemId);
+      const nextQty = Math.max(0, (existing?.quantity || 0) + delta);
+      try {
+        const cart = await annachiAiApi.updateCartItem(Number(itemId), nextQty);
+        applyBackendUiState({ displayMode: 'cart', cart });
+      } catch {
+        // Ignore transient update error
+      }
+    },
+    [cartItems, applyBackendUiState]
+  );
+
+  const handleProceedToAddress = useCallback(async () => {
+    try {
+      const res = await annachiAiApi.runTool('list_addresses', {});
+      if (res.data?.uiState) {
+        applyBackendUiState(res.data.uiState);
+      }
+    } catch {
+      // Fallback to address view
+    }
+    setDisplayMode('address');
+  }, [applyBackendUiState]);
 
   const handleConfirmAddress = useCallback(() => {
     setDeliveryAddress((prev) => ({ ...prev, confirmed: true }));
     setDisplayMode('summary');
-  }, []);
+  }, [setDeliveryAddress]);
 
-  const handleConfirmOrder = useCallback(() => {
+  const handleConfirmOrder = useCallback(async () => {
     if (cartItems.length === 0) return;
-    setLastOrder({
-      orderId: `NK-${Math.floor(1000 + Math.random() * 9000)}`,
-      items: cartItems,
-      totalAmount: cartTotal,
-      createdAt: new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-    });
-    setCartItems([]);
-    setDisplayMode('summary');
-  }, [cartItems, cartTotal]);
+    const defaultAddr =
+      savedAddresses.find((a) => a.isDefault) || savedAddresses[0];
+    try {
+      const res = await annachiAiApi.runTool('place_order', {
+        addressId: defaultAddr?.id,
+      });
+      if (res.data?.uiState) {
+        applyBackendUiState(res.data.uiState);
+      }
+      setDisplayMode('summary');
+    } catch {
+      // Handled by backend fallback
+    }
+  }, [cartItems.length, savedAddresses, applyBackendUiState]);
 
   const handleDoneAfterOrder = useCallback(() => {
-    setLastOrder(null);
     setActiveQuery('');
-    setProposedItems([]);
-    setListedProducts([]);
-    setOutOfStockInfo(null);
-    setDeliveryAddress({ name: '', street: '', area: '', confirmed: false });
-    setIsListeningUi(false);
-    setDisplayMode('welcome');
-  }, []);
+    setDisplayMode(isConnected ? 'listening' : 'welcome');
+  }, [isConnected]);
 
-  const handleToggleBottomVoice = useCallback(() => {
-    if (isListeningUi) {
-      setIsListeningUi(false);
-      setDisplayMode('welcome');
-    } else {
-      handleStartSpeaking();
-    }
-  }, [isListeningUi, handleStartSpeaking]);
+  const handleToggleBottomVoice = useCallback(async () => {
+    await toggleCall();
+  }, [toggleCall]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
-      {/* Top Bar: Back Button + Centered Pill Badge (No New Chat Button) */}
+      {/* Top Bar: Back Button + Centered Pill Badge */}
       <View style={[styles.topBar, { paddingHorizontal: rs(16), paddingVertical: rs(10) }]}>
         <Pressable
           style={({ pressed }) => [
@@ -276,17 +274,33 @@ export function LiveGroceryScreen() {
             style={[
               styles.liveDot,
               {
-                backgroundColor: isListeningUi ? '#22C55E' : '#FACC15',
+                backgroundColor: isListeningUi
+                  ? '#22C55E'
+                  : isSpeakingUi
+                    ? '#38BDF8'
+                    : '#FACC15',
               },
             ]}
           />
           <Text style={[styles.livePillText, { fontSize: rf(11.5) }]}>
-            ANACHI AI • LIVE
+            {status === 'Connecting'
+              ? 'CONNECTING...'
+              : isSpeakingUi
+                ? 'ANNACHI SPEAKING'
+                : isListeningUi
+                  ? 'ANACHI AI • LIVE'
+                  : 'ANACHI AI'}
           </Text>
         </View>
 
         <View style={{ width: rs(40) }} />
       </View>
+
+      {error && (
+        <View style={[styles.errorBanner, { marginHorizontal: rs(18), padding: rs(10), borderRadius: rs(12) }]}>
+          <Text style={[styles.errorBannerText, { fontSize: rf(12) }]}>{error}</Text>
+        </View>
+      )}
 
       {/* Main Dynamic Center Display Area */}
       <ScrollView
@@ -299,7 +313,8 @@ export function LiveGroceryScreen() {
           <AnachiAvatarHeader
             compact={displayMode !== 'welcome'}
             isListening={isListeningUi}
-            showWaveform={isListeningUi || displayMode === 'listening'}
+            isSpeaking={isSpeakingUi}
+            showWaveform={isSpeakingUi}
           />
         </View>
 
@@ -313,8 +328,8 @@ export function LiveGroceryScreen() {
         {displayMode === 'listening' && (
           <ListeningVoiceView
             transcript={activeQuery}
-            assistantText=""
-            isSpeaking={false}
+            assistantText={lastAssistantText || openingGreeting || ANNACHI_OPENING_GREETING}
+            isSpeaking={isSpeakingUi}
             onSimulateQuery={handleSelectSuggestion}
           />
         )}
@@ -329,11 +344,25 @@ export function LiveGroceryScreen() {
         )}
 
         {displayMode === 'category_grid' && (
-          <CategoryGridView
-            userQuery={activeQuery}
-            products={listedProducts}
-            onAddProduct={handleAddFromGridOrAlt}
-          />
+          <View>
+            <CategoryGridView
+              userQuery={activeQuery}
+              products={listedProducts}
+              onAddProduct={handleAddFromGridOrAlt}
+            />
+            {pagination?.hasNextPage && (
+              <Pressable
+                style={[
+                  styles.showMoreBtn,
+                  { marginTop: rs(12), paddingVertical: rs(12), borderRadius: rs(14) },
+                ]}
+                onPress={handleLoadMoreBrandProducts}>
+                <Text style={[styles.showMoreBtnText, { fontSize: rf(13.5) }]}>
+                  இன்னும் வேற காட்டு • Show More ({pagination.page}/{pagination.totalPages})
+                </Text>
+              </Pressable>
+            )}
+          </View>
         )}
 
         {displayMode === 'alternatives' && outOfStockInfo && (
@@ -348,7 +377,7 @@ export function LiveGroceryScreen() {
             cartItems={cartItems}
             cartTotal={cartTotal}
             onUpdateQty={handleUpdateCartQty}
-            onProceedToAddress={() => setDisplayMode('address')}
+            onProceedToAddress={handleProceedToAddress}
             onProceedToSummary={() => setDisplayMode('summary')}
           />
         )}
@@ -372,17 +401,17 @@ export function LiveGroceryScreen() {
         )}
       </ScrollView>
 
-      {/* Bottom Voice / Quick Cart Bar (shown outside idle welcome screen) */}
+      {/* Bottom Voice / Quick Cart Bar */}
       {displayMode !== 'welcome' && (
         <View style={[styles.bottomBar, { paddingHorizontal: rs(16), paddingVertical: rs(12), gap: rs(10) }]}>
           <Pressable
             style={[
               styles.voiceActionBtn,
-              isListeningUi ? styles.voiceStopBtn : styles.voiceStartBtn,
+              isConnected ? styles.voiceStopBtn : styles.voiceStartBtn,
               { flex: 1, paddingVertical: rs(12), borderRadius: rs(999) },
             ]}
             onPress={handleToggleBottomVoice}>
-            {isListeningUi ? (
+            {isConnected ? (
               <PhoneOff size={rs(17)} color="#FFFDF7" />
             ) : (
               <Mic size={rs(17)} color="#4A0404" />
@@ -390,9 +419,9 @@ export function LiveGroceryScreen() {
             <Text
               style={[
                 styles.voiceActionText,
-                { color: isListeningUi ? '#FFFDF7' : '#4A0404', fontSize: rf(13.5) },
+                { color: isConnected ? '#FFFDF7' : '#4A0404', fontSize: rf(13.5) },
               ]}>
-              {isListeningUi ? 'நிறுத்து • Stop' : 'பேசுங்கள் • Speak'}
+              {isConnected ? 'நிறுத்து • Stop' : 'பேசுங்கள் • Speak'}
             </Text>
           </Pressable>
 
@@ -484,8 +513,29 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: 1,
   },
+  errorBanner: {
+    backgroundColor: 'rgba(220, 38, 38, 0.22)',
+    borderWidth: 1,
+    borderColor: 'rgba(248, 113, 113, 0.5)',
+    marginBottom: 8,
+  },
+  errorBannerText: {
+    color: '#FECACA',
+    fontWeight: '700',
+    textAlign: 'center',
+  },
   scrollContent: {
     flexGrow: 1,
+  },
+  showMoreBtn: {
+    backgroundColor: 'rgba(250, 204, 21, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(250, 204, 21, 0.45)',
+    alignItems: 'center',
+  },
+  showMoreBtnText: {
+    color: '#FACC15',
+    fontWeight: '800',
   },
   bottomBar: {
     flexDirection: 'row',

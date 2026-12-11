@@ -1,6 +1,8 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ImageWithSkeleton } from '@/components/ui/ImageWithSkeleton';
+
 import { APP_COLORS, APP_FONT_STYLES } from '@/constants/appTheme';
 import { AppLang, UiProduct } from '@/data/nambaKadaiUiData';
 import { useResponsive } from '@/utils/responsive';
@@ -14,6 +16,7 @@ interface ProductSectionRowProps {
   cart: Record<string, number>;
   onUpdateQty: (productId: string, delta: number) => void;
   onPressProduct?: (product: UiProduct) => void;
+  onPressSeeAll?: () => void;
 }
 
 export function ProductSectionRow({
@@ -25,6 +28,7 @@ export function ProductSectionRow({
   cart,
   onUpdateQty,
   onPressProduct,
+  onPressSeeAll,
 }: ProductSectionRowProps) {
   const { rs, rf } = useResponsive();
   const cardWidth = rs(126);
@@ -43,7 +47,10 @@ export function ProductSectionRow({
             </Text>
           )}
         </View>
-        <View
+        <Pressable
+          disabled={!onPressSeeAll}
+          onPress={onPressSeeAll}
+          hitSlop={8}
           style={[
             styles.badgePill,
             { paddingHorizontal: rs(10), paddingVertical: rs(3) },
@@ -51,7 +58,7 @@ export function ProductSectionRow({
           <Text style={[styles.badgeText, { fontSize: rf(10) }]}>
             {badgeText}
           </Text>
-        </View>
+        </Pressable>
       </View>
 
       {/* Horizontal Product Cards */}
@@ -97,9 +104,14 @@ export function ProductSectionRow({
               <View
                 style={[
                   styles.emojiBox,
-                  { height: rs(58), borderRadius: rs(10), marginBottom: rs(6) },
+                  { height: rs(58), borderRadius: rs(10), marginBottom: rs(6), overflow: 'hidden' },
                 ]}>
-                <Text style={{ fontSize: rf(28) }}>{item.emoji}</Text>
+                <ImageWithSkeleton
+                  uri={item.imageUrl}
+                  fallbackEmoji={item.emoji}
+                  emojiSize={rf(28)}
+                  style={{ width: '100%', height: '100%' }}
+                />
               </View>
 
               <Text

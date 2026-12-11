@@ -1,0 +1,3151 @@
+[
+  {
+    "name": "Tomato (தக்காளி)",
+    "brand": "Fresh Farm",
+    "category": "vegetables",
+    "unit": "500g",
+    "price": 24,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Tomato_je.jpg/640px-Tomato_je.jpg"
+    ]
+  },
+  {
+    "name": "Big Onion (பெரிய வெங்காயம்)",
+    "brand": "Fresh Farm",
+    "category": "vegetables",
+    "unit": "1kg",
+    "price": 42,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Onion_on_White.JPG/640px-Onion_on_White.JPG"
+    ]
+  },
+  {
+    "name": "Small Onion / Shallots (சின்ன வெங்காயம்)",
+    "brand": "Fresh Farm",
+    "category": "vegetables",
+    "unit": "500g",
+    "price": 38,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Shallots.jpg/640px-Shallots.jpg"
+    ]
+  },
+  {
+    "name": "Garlic (பூண்டு)",
+    "brand": "Fresh Farm",
+    "category": "vegetables",
+    "unit": "250g",
+    "price": 55,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/GarlicBasket.jpg/640px-GarlicBasket.jpg"
+    ]
+  },
+  {
+    "name": "Green Chilli (பச்சை மிளகாய்)",
+    "brand": "Fresh Farm",
+    "category": "vegetables",
+    "unit": "100g",
+    "price": 12,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Green_chili_peppers.jpg/640px-Green_chili_peppers.jpg"
+    ]
+  },
+  {
+    "name": "Curry Leaves (கறிவேப்பிலை)",
+    "brand": "Fresh Farm",
+    "category": "vegetables",
+    "unit": "1 bunch",
+    "price": 10,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Curry_leaves.jpg/640px-Curry_leaves.jpg"
+    ]
+  },
+  {
+    "name": "Ladies Finger / Okra (வெண்டைக்காய்)",
+    "brand": "Fresh Farm",
+    "category": "vegetables",
+    "unit": "500g",
+    "price": 25,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Hong_Kong_Okra_Aug_25_2012.JPG/640px-Hong_Kong_Okra_Aug_25_2012.JPG"
+    ]
+  },
+  {
+    "name": "Potato (உருளைக்கிழங்கு)",
+    "brand": "Fresh Farm",
+    "category": "vegetables",
+    "unit": "1kg",
+    "price": 36,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Patates.jpg/640px-Patates.jpg"
+    ]
+  },
+  {
+    "name": "Carrot (கேரட்)",
+    "brand": "Ooty Fresh",
+    "category": "vegetables",
+    "unit": "500g",
+    "price": 32,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Vegetable-Carrot-Bundle-wStalks.jpg/640px-Vegetable-Carrot-Bundle-wStalks.jpg"
+    ]
+  },
+  {
+    "name": "Brinjal (கத்திரிக்காய்)",
+    "brand": "Fresh Farm",
+    "category": "vegetables",
+    "unit": "500g",
+    "price": 28,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Solanum_melongena_24_08_2012_%281%29.JPG/640px-Solanum_melongena_24_08_2012_%281%29.JPG"
+    ]
+  },
+  {
+    "name": "Drumstick (முருங்கைக்காய்)",
+    "brand": "Fresh Farm",
+    "category": "vegetables",
+    "unit": "250g",
+    "price": 22,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Moringa_oleifera_pods.jpg/640px-Moringa_oleifera_pods.jpg"
+    ]
+  },
+  {
+    "name": "Ginger (இஞ்சி)",
+    "brand": "Fresh Farm",
+    "category": "vegetables",
+    "unit": "200g",
+    "price": 26,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Ginger_root.jpg/640px-Ginger_root.jpg"
+    ]
+  },
+  {
+    "name": "Royal Gala Apple (ஆப்பிள்)",
+    "brand": "Fresh Fruits",
+    "category": "fruits",
+    "unit": "500g",
+    "price": 95,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/640px-Red_Apple.jpg"
+    ]
+  },
+  {
+    "name": "Nagpur Orange (ஆரஞ்சு)",
+    "brand": "Fresh Fruits",
+    "category": "fruits",
+    "unit": "500g",
+    "price": 48,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Orange-Fruit-Pieces.jpg/640px-Orange-Fruit-Pieces.jpg"
+    ]
+  },
+  {
+    "name": "Pineapple (அன்னாசிப்பழம்)",
+    "brand": "Fresh Fruits",
+    "category": "fruits",
+    "unit": "1 pc",
+    "price": 65,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Pineapple_and_cross_section.jpg/640px-Pineapple_and_cross_section.jpg"
+    ]
+  },
+  {
+    "name": "Black Grapes (கருப்பு திராட்சை)",
+    "brand": "Fresh Fruits",
+    "category": "fruits",
+    "unit": "500g",
+    "price": 58,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Table_grapes_on_white.jpg/640px-Table_grapes_on_white.jpg"
+    ]
+  },
+  {
+    "name": "Poovan Banana (பூவன் வாழைப்பழம்)",
+    "brand": "Fresh Fruits",
+    "category": "fruits",
+    "unit": "6 pcs",
+    "price": 35,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Banana-Single.jpg/640px-Banana-Single.jpg"
+    ]
+  },
+  {
+    "name": "Pomegranate (மாதுளை)",
+    "brand": "Fresh Fruits",
+    "category": "fruits",
+    "unit": "500g",
+    "price": 88,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Pomegranate_fruit_-_whole_and_piece_with_arils.jpg/640px-Pomegranate_fruit_-_whole_and_piece_with_arils.jpg"
+    ]
+  },
+  {
+    "name": "Watermelon (தர்பூசணி)",
+    "brand": "Fresh Fruits",
+    "category": "fruits",
+    "unit": "1 pc (~2kg)",
+    "price": 60,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg/640px-Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg"
+    ]
+  },
+  {
+    "name": "Papaya (பப்பாளி)",
+    "brand": "Fresh Fruits",
+    "category": "fruits",
+    "unit": "1 pc",
+    "price": 45,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Papaya_-_longitudinal_section.jpg/640px-Papaya_-_longitudinal_section.jpg"
+    ]
+  },
+  {
+    "name": "Toor Dal (துவரம் பருப்பு)",
+    "brand": "NambaKadai Staples",
+    "category": "dals",
+    "unit": "500g",
+    "price": 82,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Toor_dal.jpg/640px-Toor_dal.jpg"
+    ]
+  },
+  {
+    "name": "Green Gram / Moong (பச்சைப்பயறு)",
+    "brand": "NambaKadai Staples",
+    "category": "dals",
+    "unit": "250g",
+    "price": 36,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Mung_beans.jpg/640px-Mung_beans.jpg"
+    ]
+  },
+  {
+    "name": "Horse Gram (கொள்ளு)",
+    "brand": "NambaKadai Staples",
+    "category": "dals",
+    "unit": "250g",
+    "price": 28,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Macrotyloma_uniflorum_seeds.jpg/640px-Macrotyloma_uniflorum_seeds.jpg"
+    ]
+  },
+  {
+    "name": "Urad Dal (உளுத்தம் பருப்பு)",
+    "brand": "NambaKadai Staples",
+    "category": "dals",
+    "unit": "500g",
+    "price": 78,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Urad_dal.jpg/640px-Urad_dal.jpg"
+    ]
+  },
+  {
+    "name": "Chana Dal (கடலைப் பருப்பு)",
+    "brand": "NambaKadai Staples",
+    "category": "dals",
+    "unit": "500g",
+    "price": 54,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Chana_dal.jpg/640px-Chana_dal.jpg"
+    ]
+  },
+  {
+    "name": "Moong Dal (பாசிப் பருப்பு)",
+    "brand": "NambaKadai Staples",
+    "category": "dals",
+    "unit": "500g",
+    "price": 68,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Moong_dal.jpg/640px-Moong_dal.jpg"
+    ]
+  },
+  {
+    "name": "Ponni Boiled Rice (பொன்னி புழுங்கல் அரிசி)",
+    "brand": "NambaKadai Staples",
+    "category": "rice",
+    "unit": "5kg",
+    "price": 310,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/White_rice.jpg/640px-White_rice.jpg"
+    ]
+  },
+  {
+    "name": "Idli Rice (இட்லி அரிசி)",
+    "brand": "NambaKadai Staples",
+    "category": "rice",
+    "unit": "5kg",
+    "price": 265,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Parboiled_rice.jpg/640px-Parboiled_rice.jpg"
+    ]
+  },
+  {
+    "name": "Seeraga Samba Rice (சீரகச் சம்பா)",
+    "brand": "NambaKadai Staples",
+    "category": "rice",
+    "unit": "1kg",
+    "price": 115,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/White_rice.jpg/640px-White_rice.jpg"
+    ]
+  },
+  {
+    "name": "Basmati Rice (பாசுமதி அரிசி)",
+    "brand": "India Gate",
+    "category": "rice",
+    "unit": "1kg",
+    "price": 135,
+    "images": [
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Basmati_Rice.jpg/640px-Basmati_Rice.jpg"
+    ]
+  },
+  {
+    "name": "Full Cream Milk",
+    "brand": "Arokya",
+    "category": "dairy",
+    "unit": "500 ml",
+    "price": 156,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/5770/front_en.21.400.jpg"
+    ],
+    "barcode": "8904057395770"
+  },
+  {
+    "name": "Arokya Toned Milk",
+    "brand": "Arokya",
+    "category": "dairy",
+    "unit": "500 ml",
+    "price": 56,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/6166/front_en.21.400.jpg"
+    ],
+    "barcode": "8904057396166"
+  },
+  {
+    "name": "Arokya Curd",
+    "brand": "Arokya",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 105,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/5169/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057395169"
+  },
+  {
+    "name": "Arokya milk 1ltr",
+    "brand": "Indian Brand",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 23,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/5763/front_en.4.400.jpg"
+    ],
+    "barcode": "8904057395763"
+  },
+  {
+    "name": "Standardized Milk",
+    "brand": "Arokya",
+    "category": "dairy",
+    "unit": "140ml",
+    "price": 193,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/7651/front_en.7.400.jpg"
+    ],
+    "barcode": "8904057397651"
+  },
+  {
+    "name": "Hatsun Curd",
+    "brand": "Hatsun",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 56,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/5503/front_en.6.400.jpg"
+    ],
+    "barcode": "8904057395503"
+  },
+  {
+    "name": "8904057395558",
+    "brand": "Hatsun",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 205,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/5558/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057395558"
+  },
+  {
+    "name": "Yogurt shake",
+    "brand": "Hatsun",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 168,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/6968/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057396968"
+  },
+  {
+    "name": "Hatsun Chassis Butter Milk",
+    "brand": "Hatsun",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 128,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/7705/front_en.5.400.jpg"
+    ],
+    "barcode": "8904057397705"
+  },
+  {
+    "name": "Paneer",
+    "brand": "Hatsun Agro Product Limited",
+    "category": "dairy",
+    "unit": "200 g",
+    "price": 148,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/6395/front_en.7.400.jpg"
+    ],
+    "barcode": "8904057396395"
+  },
+  {
+    "name": "Curd",
+    "brand": "Hatsun",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 196,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/5992/front_fr.3.400.jpg"
+    ],
+    "barcode": "8904057395992"
+  },
+  {
+    "name": "Spiced Buttermilk",
+    "brand": "Hatsun",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 77,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/6784/front_en.5.400.jpg"
+    ],
+    "barcode": "8904057396784"
+  },
+  {
+    "name": "Flaovoured Milk - Chocolate",
+    "brand": "Hatsun",
+    "category": "dairy",
+    "unit": "200 ml",
+    "price": 213,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/6739/front_en.4.400.jpg"
+    ],
+    "barcode": "8904057396739"
+  },
+  {
+    "name": "Hatsun Yoghurt Shake Strawberry",
+    "brand": "Hatsun",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 34,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/6531/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057396531"
+  },
+  {
+    "name": "Hatsun Yoghurt Shake Mango",
+    "brand": "Hatsun",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 217,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/6883/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057396883"
+  },
+  {
+    "name": "HATSUN Table Butter",
+    "brand": "Indian Brand",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 115,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/5831/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057395831"
+  },
+  {
+    "name": "Hatsun butter",
+    "brand": "Hatsun",
+    "category": "dairy",
+    "unit": "200g",
+    "price": 79,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/5534/front_en.4.400.jpg"
+    ],
+    "barcode": "8904057395534"
+  },
+  {
+    "name": "Arun Icecreams Bites (Choco & Toffee Flavored Ice Cream)",
+    "brand": "Arun Icecreams",
+    "category": "dairy",
+    "unit": "7 g / 11 ml",
+    "price": 91,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/0415/front_en.5.400.jpg"
+    ],
+    "barcode": "8904057300415"
+  },
+  {
+    "name": "hatsun curd",
+    "brand": "Indian Brand",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 161,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/739/6821/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057396821"
+  },
+  {
+    "name": "Garam Masala",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "15 g",
+    "price": 37,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/1156/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021121156"
+  },
+  {
+    "name": "Aachi chicken masala",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "1 pack",
+    "price": 65,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/0449/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021120449"
+  },
+  {
+    "name": "Chicken Kabab/65 Masala",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "50g",
+    "price": 118,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/0418/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021120418"
+  },
+  {
+    "name": "Kulambu Chilli Masala",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "50g",
+    "price": 174,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/1859/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021121859"
+  },
+  {
+    "name": "Sambar Powder",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "1 pack",
+    "price": 188,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/2597/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021122597"
+  },
+  {
+    "name": "Chaat Masala",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "1 pack",
+    "price": 188,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/5130/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021125130"
+  },
+  {
+    "name": "Aachi Mixed Masala Powder",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "7g",
+    "price": 92,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/420/932/2067/front_en.3.400.jpg"
+    ],
+    "barcode": "8904209322067"
+  },
+  {
+    "name": "Aachi Biryani Masala",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "50 g",
+    "price": 30,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/0272/front_en.19.400.jpg"
+    ],
+    "barcode": "8906021120272"
+  },
+  {
+    "name": "Aachi Chicken Kabab / 65 Masala Powder",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "100g",
+    "price": 65,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/0425/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021120425"
+  },
+  {
+    "name": "Mango Ginger Pickle",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "300g",
+    "price": 186,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/8735/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021128735"
+  },
+  {
+    "name": "Aachi Mutton Masala",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "100g",
+    "price": 113,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/2290/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021122290"
+  },
+  {
+    "name": "Mixed Masala Powder",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "50g",
+    "price": 35,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/1064/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021121064"
+  },
+  {
+    "name": "Aachi garam masala",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "1 pack",
+    "price": 128,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/1170/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021121170"
+  },
+  {
+    "name": "mutton masala",
+    "brand": "Aachi",
+    "category": "masala",
+    "unit": "1 pack",
+    "price": 77,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/420/932/5655/front_en.3.400.jpg"
+    ],
+    "barcode": "8904209325655"
+  },
+  {
+    "name": "Sambar Powder",
+    "brand": "MTR",
+    "category": "masala",
+    "unit": "100 g",
+    "price": 209,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/104/295/4721/front_en.9.400.jpg"
+    ],
+    "barcode": "8901042954721"
+  },
+  {
+    "name": "Sambar powder",
+    "brand": "Eastern",
+    "category": "masala",
+    "unit": "Good",
+    "price": 25,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/144/001/3044/front_hi.3.400.jpg"
+    ],
+    "barcode": "8901440013044"
+  },
+  {
+    "name": "Spicy Sambar Powder",
+    "brand": "MTR",
+    "category": "masala",
+    "unit": "200g",
+    "price": 65,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/104/296/8926/front_en.3.400.jpg"
+    ],
+    "barcode": "8901042968926"
+  },
+  {
+    "name": "Sambar powder",
+    "brand": "Sakthi",
+    "category": "masala",
+    "unit": "50g",
+    "price": 31,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/600/208/0311/front_en.3.400.jpg"
+    ],
+    "barcode": "8906002080311"
+  },
+  {
+    "name": "Sambar Powder",
+    "brand": "GRB",
+    "category": "masala",
+    "unit": "1 pack",
+    "price": 192,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/601/036/9705/front_en.3.400.jpg"
+    ],
+    "barcode": "8906010369705"
+  },
+  {
+    "name": "Sambar Powder",
+    "brand": "Brahmins",
+    "category": "masala",
+    "unit": "1 pack",
+    "price": 86,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/601/408/0101/front_en.3.400.jpg"
+    ],
+    "barcode": "8906014080101"
+  },
+  {
+    "name": "sambar masala powder",
+    "brand": "MTR",
+    "category": "masala",
+    "unit": "100g",
+    "price": 76,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/104/296/8919/front_en.3.400.jpg"
+    ],
+    "barcode": "8901042968919"
+  },
+  {
+    "name": "Sambar powder",
+    "brand": "Yours Freshly",
+    "category": "masala",
+    "unit": "100g",
+    "price": 182,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/893/912/331/5284/front_en.3.400.jpg"
+    ],
+    "barcode": "8939123315284"
+  },
+  {
+    "name": "Sambar Masala",
+    "brand": "Devon",
+    "category": "masala",
+    "unit": "100 g",
+    "price": 126,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/190/822/0038/front_en.3.400.jpg"
+    ],
+    "barcode": "8901908220038"
+  },
+  {
+    "name": "3948764092305",
+    "brand": "Indian Brand",
+    "category": "masala",
+    "unit": "1 pack",
+    "price": 87,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/394/876/409/2305/front_en.15.400.jpg"
+    ],
+    "barcode": "3948764092305"
+  },
+  {
+    "name": "Everest Kashmiri Lal / Red Mirch Powder",
+    "brand": "Everest",
+    "category": "masala",
+    "unit": "100gm",
+    "price": 160,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/178/641/1009/front_en.15.400.jpg"
+    ],
+    "barcode": "8901786411009"
+  },
+  {
+    "name": "EVEREST Garam Masala",
+    "brand": "Everest",
+    "category": "masala",
+    "unit": "50gm",
+    "price": 51,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/178/610/0507/front_en.4.400.jpg"
+    ],
+    "barcode": "8901786100507"
+  },
+  {
+    "name": "garam masala",
+    "brand": "Indian Brand",
+    "category": "masala",
+    "unit": "1 pack",
+    "price": 32,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/112/1149/front_en.3.400.jpg"
+    ],
+    "barcode": "8906021121149"
+  },
+  {
+    "name": "Special Garam masala",
+    "brand": "MTR",
+    "category": "masala",
+    "unit": "6g",
+    "price": 183,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/104/297/0417/front_en.3.400.jpg"
+    ],
+    "barcode": "8901042970417"
+  },
+  {
+    "name": "Suhana Super garam masala",
+    "brand": "Suhana",
+    "category": "masala",
+    "unit": "50 g",
+    "price": 107,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/166/203/3509/front_en.3.400.jpg"
+    ],
+    "barcode": "8901662033509"
+  },
+  {
+    "name": "Badshah punjabi garam masala",
+    "brand": "Badshah",
+    "category": "masala",
+    "unit": "100gm",
+    "price": 67,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/177/400/2370/front_en.3.400.jpg"
+    ],
+    "barcode": "8901774002370"
+  },
+  {
+    "name": "goldiee garam masala",
+    "brand": "Indian Brand",
+    "category": "masala",
+    "unit": "1 pack",
+    "price": 78,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/350/0987/front_en.3.400.jpg"
+    ],
+    "barcode": "8904053500987"
+  },
+  {
+    "name": "Aashirvaad Shahi Garam Masala",
+    "brand": "Aashirvaad",
+    "category": "masala",
+    "unit": "100g",
+    "price": 116,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/172/511/2905/front_en.3.400.jpg"
+    ],
+    "barcode": "8901725112905"
+  },
+  {
+    "name": "Everest Super Garam Masala",
+    "brand": "Everest",
+    "category": "masala",
+    "unit": "1 pack",
+    "price": 39,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/178/619/0508/front_en.3.400.jpg"
+    ],
+    "barcode": "8901786190508"
+  },
+  {
+    "name": "Dhani Pure Garam Masala",
+    "brand": "Dhani Pure",
+    "category": "masala",
+    "unit": "100g",
+    "price": 126,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/615/967/0571/front_en.3.400.jpg"
+    ],
+    "barcode": "8906159670571"
+  },
+  {
+    "name": "KitchenFeast GARAM MASALA",
+    "brand": "KitchenFeast The Superb Taste",
+    "category": "masala",
+    "unit": "100g",
+    "price": 184,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/893/999/763/0902/front_en.14.400.jpg"
+    ],
+    "barcode": "8939997630902"
+  },
+  {
+    "name": "Chekku Gingelly Oil (with Jaggery)",
+    "brand": "GANGA JAGGERY",
+    "category": "oil",
+    "unit": "4550g",
+    "price": 120,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/079/987/239/5306/front_en.4.400.jpg"
+    ],
+    "barcode": "0799872395306"
+  },
+  {
+    "name": "Chekku Gingelly Oil",
+    "brand": "SRS",
+    "category": "oil",
+    "unit": "910 g",
+    "price": 202,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/079/987/239/5238/front_en.18.400.jpg"
+    ],
+    "barcode": "0799872395238"
+  },
+  {
+    "name": "Gingelly Oil",
+    "brand": "Swarnam",
+    "category": "oil",
+    "unit": "500ml",
+    "price": 83,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/801/077/0024/front_en.3.400.jpg"
+    ],
+    "barcode": "8908010770024"
+  },
+  {
+    "name": "Idhayam gingelly oil",
+    "brand": "Indian Brand",
+    "category": "oil",
+    "unit": "1ltrs",
+    "price": 151,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/400/180/0244/front_en.3.400.jpg"
+    ],
+    "barcode": "8904001800244"
+  },
+  {
+    "name": "Cold Pressed Gingelly Oil",
+    "brand": "Cardia Advanced",
+    "category": "oil",
+    "unit": "1 l (910 g)",
+    "price": 47,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/601/026/8602/front_en.3.400.jpg"
+    ],
+    "barcode": "8906010268602"
+  },
+  {
+    "name": "Gingelly oil",
+    "brand": "Madhuram",
+    "category": "oil",
+    "unit": "50ml",
+    "price": 186,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/344/135/080/0006/front_en.3.400.jpg"
+    ],
+    "barcode": "3441350800006"
+  },
+  {
+    "name": "Gingelly Oil",
+    "brand": "Mr. GOLD",
+    "category": "oil",
+    "unit": "1 l (914 g)",
+    "price": 148,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/800/239/6805/front_en.13.400.jpg"
+    ],
+    "barcode": "8908002396805"
+  },
+  {
+    "name": "Gingelly oil",
+    "brand": "Pooja",
+    "category": "oil",
+    "unit": "1 L (910 g)",
+    "price": 97,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/602/025/0185/front_en.3.400.jpg"
+    ],
+    "barcode": "8906020250185"
+  },
+  {
+    "name": "Tilnad Gingelly oil",
+    "brand": "KLF",
+    "category": "oil",
+    "unit": "200 ml",
+    "price": 199,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/600/266/3316/front_en.3.400.jpg"
+    ],
+    "barcode": "8906002663316"
+  },
+  {
+    "name": "Gingelly Oil",
+    "brand": "Aadhyam",
+    "category": "oil",
+    "unit": "500ml",
+    "price": 41,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/800/538/2300/front_en.3.400.jpg"
+    ],
+    "barcode": "8908005382300"
+  },
+  {
+    "name": "idhayam Sesame Oil",
+    "brand": "Idhayam",
+    "category": "oil",
+    "unit": "1l",
+    "price": 178,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/081/9414/front_en.4.400.jpg"
+    ],
+    "barcode": "8901030819414"
+  },
+  {
+    "name": "Sambandhi Sesame",
+    "brand": "Idhayam",
+    "category": "oil",
+    "unit": "50 g",
+    "price": 165,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/400/180/1067/front_en.3.400.jpg"
+    ],
+    "barcode": "8904001801067"
+  },
+  {
+    "name": "bourbon",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "50g",
+    "price": 63,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/313/9329/front_en.14.400.jpg"
+    ],
+    "barcode": "8901063139329"
+  },
+  {
+    "name": "Dark fantasy bourbon",
+    "brand": "Sunfeast",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 23,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/172/501/6258/front_en.20.400.jpg"
+    ],
+    "barcode": "8901725016258"
+  },
+  {
+    "name": "Brit bourbon 150g (sys)",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 205,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/313/9213/front_en.24.400.jpg"
+    ],
+    "barcode": "8901063139213"
+  },
+  {
+    "name": "Dark Fantasy Bourbon Biscuit",
+    "brand": "Sunfeast",
+    "category": "biscuits",
+    "unit": "108g",
+    "price": 141,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/172/501/6296/front_en.20.400.jpg"
+    ],
+    "barcode": "8901725016296"
+  },
+  {
+    "name": "Britannia bourbon 100g",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "100g",
+    "price": 162,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/313/9336/front_en.3.400.jpg"
+    ],
+    "barcode": "8901063139336"
+  },
+  {
+    "name": "Sunfeast Dark Fantasy Bourbon",
+    "brand": "Sunfeast",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 129,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/172/501/6234/front_en.8.400.jpg"
+    ],
+    "barcode": "8901725016234"
+  },
+  {
+    "name": "BRITANNIA bourbon 500g",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "5 x 100 g",
+    "price": 213,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/313/9350/front_en.18.400.jpg"
+    ],
+    "barcode": "8901063139350"
+  },
+  {
+    "name": "Dukes bourbon",
+    "brand": "Indian Brand",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 104,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/197/206/0189/front_en.10.400.jpg"
+    ],
+    "barcode": "8901972060189"
+  },
+  {
+    "name": "BRITANNIA BOURBON",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 112,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/394/806/313/9213/front_en.5.400.jpg"
+    ],
+    "barcode": "3948063139213"
+  },
+  {
+    "name": "Fab! Bourbon",
+    "brand": "Parle",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 100,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/171/912/3429/front_en.3.400.jpg"
+    ],
+    "barcode": "8901719123429"
+  },
+  {
+    "name": "Dark Fantasy Bourbon",
+    "brand": "Sunfest",
+    "category": "biscuits",
+    "unit": "93",
+    "price": 184,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/172/501/6289/front_en.3.400.jpg"
+    ],
+    "barcode": "8901725016289"
+  },
+  {
+    "name": "Parle -fab bourbon",
+    "brand": "Parle",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 174,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/171/913/6450/front_en.3.400.jpg"
+    ],
+    "barcode": "8901719136450"
+  },
+  {
+    "name": "The Original Bourbon Creme Biscuit with Chocolate",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "390 g",
+    "price": 55,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/313/6441/front_en.39.400.jpg"
+    ],
+    "barcode": "8901063136441"
+  },
+  {
+    "name": "Hide & Seek Black Bourbon",
+    "brand": "Parle",
+    "category": "biscuits",
+    "unit": "100 g",
+    "price": 132,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/171/911/2492/front_en.10.400.jpg"
+    ],
+    "barcode": "8901719112492"
+  },
+  {
+    "name": "pale fab bourbon",
+    "brand": "Parle",
+    "category": "biscuits",
+    "unit": "500g",
+    "price": 165,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/171/912/3597/front_en.11.400.jpg"
+    ],
+    "barcode": "8901719123597"
+  },
+  {
+    "name": "Fab Bourbon",
+    "brand": "Parle",
+    "category": "biscuits",
+    "unit": "150",
+    "price": 110,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/171/912/2279/front_en.3.400.jpg"
+    ],
+    "barcode": "8901719122279"
+  },
+  {
+    "name": "Dark entasy Bourbon",
+    "brand": "Sunfest",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 158,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/172/501/6302/front_en.3.400.jpg"
+    ],
+    "barcode": "8901725016302"
+  },
+  {
+    "name": "Parle Hide & seek black bourbon 100g(24)",
+    "brand": "Parle",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 153,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/171/911/2485/front_en.4.400.jpg"
+    ],
+    "barcode": "8901719112485"
+  },
+  {
+    "name": "Good Day - Cashew Cookies",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "52.5 g",
+    "price": 71,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/3522/front_en.28.400.jpg"
+    ],
+    "barcode": "8901063093522"
+  },
+  {
+    "name": "Good Day cashew cookie",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "30.2 g",
+    "price": 133,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/2853/front_en.4.400.jpg"
+    ],
+    "barcode": "8901063092853"
+  },
+  {
+    "name": "Good Day Cashew Cookies",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "200 g",
+    "price": 75,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/3287/front_en.18.400.jpg"
+    ],
+    "barcode": "8901063093287"
+  },
+  {
+    "name": "Good day 5rs",
+    "brand": "Indian Brand",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 206,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/2839/front_en.28.400.jpg"
+    ],
+    "barcode": "8901063092839"
+  },
+  {
+    "name": "BRITANNIA Good day  BUTTER COOKIES",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "52.5 g",
+    "price": 115,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/2822/front_en.4.400.jpg"
+    ],
+    "barcode": "8901063092822"
+  },
+  {
+    "name": "Good day Cashew",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "120 g",
+    "price": 110,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/3089/front_en.10.400.jpg"
+    ],
+    "barcode": "8901063093089"
+  },
+  {
+    "name": "Britannia Good day Chocolate Cookies 400g",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 186,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/300/4139/front_en.15.400.jpg"
+    ],
+    "barcode": "8901063004139"
+  },
+  {
+    "name": "Good Day Cashew Cookies Medium Pack 600g",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "600 g",
+    "price": 69,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/3355/front_en.3.400.jpg"
+    ],
+    "barcode": "8901063093355"
+  },
+  {
+    "name": "Good Day Butter Jeera",
+    "brand": "Brittania",
+    "category": "biscuits",
+    "unit": "450",
+    "price": 199,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/2761/front_en.3.400.jpg"
+    ],
+    "barcode": "8901063092761"
+  },
+  {
+    "name": "good day pista badam",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "200g",
+    "price": 99,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/4154/front_en.3.400.jpg"
+    ],
+    "barcode": "8901063094154"
+  },
+  {
+    "name": "good day",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 173,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/4147/front_en.3.400.jpg"
+    ],
+    "barcode": "8901063094147"
+  },
+  {
+    "name": "Good Day Butter Cookies (25)",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "60g",
+    "price": 203,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/2686/front_en.3.400.jpg"
+    ],
+    "barcode": "8901063092686"
+  },
+  {
+    "name": "Good day cashew 200g (8)",
+    "brand": "Britannia",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 140,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/2464/front_en.3.400.jpg"
+    ],
+    "barcode": "8901063092464"
+  },
+  {
+    "name": "Good day  Choco Chunkies",
+    "brand": "Indian Brand",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 65,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/315/8085/front_en.8.400.jpg"
+    ],
+    "barcode": "8901063158085"
+  },
+  {
+    "name": "Good Day",
+    "brand": "Indian Brand",
+    "category": "biscuits",
+    "unit": "52.5 g + 7.6 g EXTRA = 60.1 g",
+    "price": 167,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/309/3638/front_en.7.400.jpg"
+    ],
+    "barcode": "8901063093638"
+  },
+  {
+    "name": "Good day Biscuits",
+    "brand": "Brityana",
+    "category": "biscuits",
+    "unit": "100g",
+    "price": 87,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/337/0050/front_en.3.400.jpg"
+    ],
+    "barcode": "8901063370050"
+  },
+  {
+    "name": "brit Good day coco",
+    "brand": "Indian Brand",
+    "category": "biscuits",
+    "unit": "1 pack",
+    "price": 168,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/300/4061/front_en.5.400.jpg"
+    ],
+    "barcode": "8901063004061"
+  },
+  {
+    "name": "Classic Malt",
+    "brand": "Horlicks",
+    "category": "beverages",
+    "unit": "15g",
+    "price": 172,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/910/605/2185/front_en.3.400.jpg"
+    ],
+    "barcode": "8909106052185"
+  },
+  {
+    "name": "Horlicks Chocolate Delight",
+    "brand": "Horlicks",
+    "category": "beverages",
+    "unit": "75 g",
+    "price": 48,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/098/5966/front_en.6.400.jpg"
+    ],
+    "barcode": "8901030985966"
+  },
+  {
+    "name": "Horlicks",
+    "brand": "Horlicks",
+    "category": "beverages",
+    "unit": "1 pack",
+    "price": 210,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/098/6321/front_en.7.400.jpg"
+    ],
+    "barcode": "8901030986321"
+  },
+  {
+    "name": "Horlicks classic Malt 500g",
+    "brand": "Horlicks",
+    "category": "beverages",
+    "unit": "1 pack",
+    "price": 151,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/097/6100/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030976100"
+  },
+  {
+    "name": "Horlicks",
+    "brand": "Hindustan",
+    "category": "beverages",
+    "unit": "10g",
+    "price": 29,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/910/601/8280/front_en.16.400.jpg"
+    ],
+    "barcode": "8909106018280"
+  },
+  {
+    "name": "Horlicks Women+ Caramel Flv 400g pet",
+    "brand": "Indian Brand",
+    "category": "beverages",
+    "unit": "5",
+    "price": 33,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/094/9661/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030949661"
+  },
+  {
+    "name": "Horlicks Lite Regular Malt 450g pet",
+    "brand": "Horlicks",
+    "category": "beverages",
+    "unit": "6",
+    "price": 61,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/082/4937/front_en.43.400.jpg"
+    ],
+    "barcode": "8901030824937"
+  },
+  {
+    "name": "Horlicks chocolate delight flavour 500g pet",
+    "brand": "Horlicks",
+    "category": "beverages",
+    "unit": "1 pack",
+    "price": 144,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/098/5973/front_en.12.400.jpg"
+    ],
+    "barcode": "8901030985973"
+  },
+  {
+    "name": "Horlicks Women+ Chocolate Flavour 400g pet",
+    "brand": "Horlicks",
+    "category": "beverages",
+    "unit": "400g",
+    "price": 190,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/094/9678/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030949678"
+  },
+  {
+    "name": "Chocolate Delight flavour",
+    "brand": "Horlicks",
+    "category": "beverages",
+    "unit": "200g",
+    "price": 199,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/098/6048/front_en.22.400.jpg"
+    ],
+    "barcode": "8901030986048"
+  },
+  {
+    "name": "Horlicks",
+    "brand": "Hindusthan Unilever limited",
+    "category": "beverages",
+    "unit": "1 pack",
+    "price": 129,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/099/3404/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030993404"
+  },
+  {
+    "name": "Horlicks Protein Plus Vanilla Flavour",
+    "brand": "Horlicks",
+    "category": "beverages",
+    "unit": "500g",
+    "price": 121,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/095/4726/front_en.4.400.jpg"
+    ],
+    "barcode": "8901030954726"
+  },
+  {
+    "name": "Horlicks Classic Malt",
+    "brand": "Horlicks",
+    "category": "beverages",
+    "unit": "750g",
+    "price": 55,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/097/6179/front_en.6.400.jpg"
+    ],
+    "barcode": "8901030976179"
+  },
+  {
+    "name": "Horlicks Classic Malt 200g Pet",
+    "brand": "Horlicks",
+    "category": "beverages",
+    "unit": "200g",
+    "price": 139,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/097/6087/front_en.18.400.jpg"
+    ],
+    "barcode": "8901030976087"
+  },
+  {
+    "name": "Horlicks",
+    "brand": "Hindustan Unilever Ltd.",
+    "category": "beverages",
+    "unit": "550 g",
+    "price": 85,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/910/604/0168/front_en.4.400.jpg"
+    ],
+    "barcode": "8909106040168"
+  },
+  {
+    "name": "3 Roses Tea",
+    "brand": "Brooke Bond",
+    "category": "beverages",
+    "unit": "100 g",
+    "price": 183,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/098/5812/front_en.15.400.jpg"
+    ],
+    "barcode": "8901030985812"
+  },
+  {
+    "name": "3 Roses",
+    "brand": "Brooke Bond is sold by Hindustan Unilever Ltd. (HUL)",
+    "category": "beverages",
+    "unit": "2 Units × 500 g = 1kg",
+    "price": 165,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/098/5843/front_en.23.400.jpg"
+    ],
+    "barcode": "8901030985843"
+  },
+  {
+    "name": "3 Roses Natural Care Tea",
+    "brand": "3 Roses",
+    "category": "beverages",
+    "unit": "250 g",
+    "price": 77,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/098/7342/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030987342"
+  },
+  {
+    "name": "3 Roses Natural Care",
+    "brand": "Brooke Bond",
+    "category": "beverages",
+    "unit": "500 g",
+    "price": 35,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/098/7359/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030987359"
+  },
+  {
+    "name": "Wild rose green tea",
+    "brand": "Indian Brand",
+    "category": "beverages",
+    "unit": "1 pack",
+    "price": 24,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/171/234/1028/front_fr.3.400.jpg"
+    ],
+    "barcode": "8901712341028"
+  },
+  {
+    "name": "Brooke Bond 3 Roses Natural Care",
+    "brand": "Brooke Bond",
+    "category": "beverages",
+    "unit": "14g",
+    "price": 140,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/098/7328/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030987328"
+  },
+  {
+    "name": "Tea",
+    "brand": "3 roses",
+    "category": "beverages",
+    "unit": "6g",
+    "price": 70,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/098/5577/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030985577"
+  },
+  {
+    "name": "3 Roses",
+    "brand": "Brooke Bond",
+    "category": "beverages",
+    "unit": "1 pack",
+    "price": 56,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/098/5607/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030985607"
+  },
+  {
+    "name": "Butterscotch Flavored Ice Cream",
+    "brand": "Arun Icecreams",
+    "category": "ice-cream",
+    "unit": "1 pack",
+    "price": 207,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/3331/front_en.8.400.jpg"
+    ],
+    "barcode": "8904057303331"
+  },
+  {
+    "name": "Ice Cream Sandwich",
+    "brand": "Arun",
+    "category": "ice-cream",
+    "unit": "1 pack",
+    "price": 64,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/2570/front_en.7.400.jpg"
+    ],
+    "barcode": "8904057302570"
+  },
+  {
+    "name": "Double Chocolate Flavoured Ice Cream",
+    "brand": "Arun Icecream",
+    "category": "ice-cream",
+    "unit": "100ml",
+    "price": 151,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/1566/front_en.4.400.jpg"
+    ],
+    "barcode": "8904057301566"
+  },
+  {
+    "name": "Butterscotch Ice cream",
+    "brand": "Arun",
+    "category": "ice-cream",
+    "unit": "1 pack",
+    "price": 44,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/3539/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057303539"
+  },
+  {
+    "name": "Arun Ice Cream Shake",
+    "brand": "Arun",
+    "category": "ice-cream",
+    "unit": "70g",
+    "price": 129,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/5106/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057305106"
+  },
+  {
+    "name": "Arun ice cream",
+    "brand": "Indian Brand",
+    "category": "ice-cream",
+    "unit": "250 ml",
+    "price": 189,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/7865/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057307865"
+  },
+  {
+    "name": "Bites cotton candy flavored ice cream",
+    "brand": "Arun Ice cream",
+    "category": "ice-cream",
+    "unit": "7g",
+    "price": 203,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/094/445/730/2648/front_en.3.400.jpg"
+    ],
+    "barcode": "0944457302648"
+  },
+  {
+    "name": "Ice Cream Donut",
+    "brand": "Arun Icecreams",
+    "category": "ice-cream",
+    "unit": "1 and 11g/15ml",
+    "price": 167,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/0101/front_en.6.400.jpg"
+    ],
+    "barcode": "8904057300101"
+  },
+  {
+    "name": "Red Velvet Flavoured Ice Cream",
+    "brand": "Arun Ice Cream",
+    "category": "ice-cream",
+    "unit": "79 g",
+    "price": 109,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/1757/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057301757"
+  },
+  {
+    "name": "Arun Icecreams Double Chocolate Crunch",
+    "brand": "Arun Icecreams",
+    "category": "ice-cream",
+    "unit": "80 ml",
+    "price": 29,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/0453/front_en.8.400.jpg"
+    ],
+    "barcode": "8904057300453"
+  },
+  {
+    "name": "Arun Icecreams Cotton Candy Bites",
+    "brand": "Arun Icecreams",
+    "category": "ice-cream",
+    "unit": "154 g",
+    "price": 100,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/2686/front_en.8.400.jpg"
+    ],
+    "barcode": "8904057302686"
+  },
+  {
+    "name": "Ice Cream Donut",
+    "brand": "Arun",
+    "category": "ice-cream",
+    "unit": "1 pack",
+    "price": 116,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/0095/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057300095"
+  },
+  {
+    "name": "Ice Cream",
+    "brand": "Arun Icecreams",
+    "category": "ice-cream",
+    "unit": "1 pack",
+    "price": 106,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/405/730/1405/front_en.3.400.jpg"
+    ],
+    "barcode": "8904057301405"
+  },
+  {
+    "name": "Vanilla Ice Cream",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "1 pack",
+    "price": 197,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/073/5097/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030735097"
+  },
+  {
+    "name": "Oreo and cream",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "380 g",
+    "price": 126,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/073/5363/front_en.6.400.jpg"
+    ],
+    "barcode": "8901030735363"
+  },
+  {
+    "name": "Fruit & Nut",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "1 pack",
+    "price": 59,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/073/5349/front_en.8.400.jpg"
+    ],
+    "barcode": "8901030735349"
+  },
+  {
+    "name": "Feast Chocolate",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "1 pack",
+    "price": 87,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/043/4273/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030434273"
+  },
+  {
+    "name": "Magnum Chocolate Truffle",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "63g",
+    "price": 61,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/910/603/4938/front_en.3.400.jpg"
+    ],
+    "barcode": "8909106034938"
+  },
+  {
+    "name": "Kwality Wall's Choco Brownie Fudge Ice Cream",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "420 g / 700 ml",
+    "price": 46,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/078/3661/front_en.5.400.jpg"
+    ],
+    "barcode": "8901030783661"
+  },
+  {
+    "name": "Kwality Wall's Cornetto - Butterscotch",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "1 pack",
+    "price": 40,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/089/1847/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030891847"
+  },
+  {
+    "name": "Hazelnut Chocolate ice cream",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "325 g / 500 ml",
+    "price": 190,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/095/3408/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030953408"
+  },
+  {
+    "name": "Chocolate Feast",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "62g",
+    "price": 200,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/000/001/192/8227/front_en.3.400.jpg"
+    ],
+    "barcode": "11928227"
+  },
+  {
+    "name": "Sandwich Chocolate and Vanilla",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "57 g",
+    "price": 183,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/069/1508/front_en.6.400.jpg"
+    ],
+    "barcode": "8901030691508"
+  },
+  {
+    "name": "Cassatta",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "70 g",
+    "price": 45,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/042/1501/front_en.7.400.jpg"
+    ],
+    "barcode": "8901030421501"
+  },
+  {
+    "name": "Kwality x Wall's Desi Twist Creamy Kulfi",
+    "brand": "Kwality x Wall's",
+    "category": "ice-cream",
+    "unit": "700ml",
+    "price": 196,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/083/4820/front_en.4.400.jpg"
+    ],
+    "barcode": "8901030834820"
+  },
+  {
+    "name": "Magnum Almond",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "62 g",
+    "price": 21,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/073/9026/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030739026"
+  },
+  {
+    "name": "Boost Sandwich",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "52g",
+    "price": 214,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/094/5786/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030945786"
+  },
+  {
+    "name": "double chocolate cornetto",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "61g",
+    "price": 151,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/089/1830/front_en.5.400.jpg"
+    ],
+    "barcode": "8901030891830"
+  },
+  {
+    "name": "cornetto oreo disc",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "72g",
+    "price": 106,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/077/1699/front_en.19.400.jpg"
+    ],
+    "barcode": "8901030771699"
+  },
+  {
+    "name": "Feast",
+    "brand": "Kwality Wall's",
+    "category": "ice-cream",
+    "unit": "62 g / 70 ml",
+    "price": 77,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/053/8162/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030538162"
+  },
+  {
+    "name": "King Alphonso Gold Ice Cream",
+    "brand": "Amul",
+    "category": "ice-cream",
+    "unit": "1 pack",
+    "price": 164,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/126/217/4114/front_en.25.400.jpg"
+    ],
+    "barcode": "8901262174114"
+  },
+  {
+    "name": "Vanilla ice cream",
+    "brand": "Amul",
+    "category": "ice-cream",
+    "unit": "1 pack",
+    "price": 115,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/126/217/3490/front_en.3.400.jpg"
+    ],
+    "barcode": "8901262173490"
+  },
+  {
+    "name": "Amul Rajbhog",
+    "brand": "Amul",
+    "category": "ice-cream",
+    "unit": "1L/540 g",
+    "price": 90,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/126/217/3599/front_en.14.400.jpg"
+    ],
+    "barcode": "8901262173599"
+  },
+  {
+    "name": "Butterscotch Gold",
+    "brand": "Amul",
+    "category": "ice-cream",
+    "unit": "1 L / 553 g",
+    "price": 70,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/126/217/4107/front_en.5.400.jpg"
+    ],
+    "barcode": "8901262174107"
+  },
+  {
+    "name": "Tender Coconut",
+    "brand": "Amul",
+    "category": "ice-cream",
+    "unit": "67g",
+    "price": 34,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/126/230/0612/front_en.5.400.jpg"
+    ],
+    "barcode": "8901262300612"
+  },
+  {
+    "name": "Anti-dandruff Shampoo",
+    "brand": "Head & Shoulders",
+    "category": "personal-care",
+    "unit": "1 pack",
+    "price": 101,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/490/243/034/5927/front_en.5.400.jpg"
+    ],
+    "barcode": "4902430345927"
+  },
+  {
+    "name": "Health shampoo Strong & Long",
+    "brand": "Clinic Plus",
+    "category": "personal-care",
+    "unit": "1 pack",
+    "price": 178,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/093/7187/front_en.7.400.jpg"
+    ],
+    "barcode": "8901030937187"
+  },
+  {
+    "name": "Clinic plus",
+    "brand": "Indian Brand",
+    "category": "personal-care",
+    "unit": "175ml",
+    "price": 37,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/093/7170/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030937170"
+  },
+  {
+    "name": "clinic Plus coconut oil",
+    "brand": "Indian Brand",
+    "category": "personal-care",
+    "unit": "100 ml",
+    "price": 180,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/055/8924/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030558924"
+  },
+  {
+    "name": "Clinic Plus",
+    "brand": "Clinic Plus is sold by Hindustan Unilever Limited",
+    "category": "personal-care",
+    "unit": "7 ml (4ml + 3ml extra)",
+    "price": 76,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/910/607/2534/front_en.3.400.jpg"
+    ],
+    "barcode": "8909106072534"
+  },
+  {
+    "name": "Shampoo",
+    "brand": "Clinic Plus is sold by Hindustan Unilever",
+    "category": "personal-care",
+    "unit": "80 ml",
+    "price": 178,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/910/606/5932/front_en.3.400.jpg"
+    ],
+    "barcode": "8909106065932"
+  },
+  {
+    "name": "CINTHOL",
+    "brand": "Indian Brand",
+    "category": "personal-care",
+    "unit": "1 pack",
+    "price": 148,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/102/302/8502/front_en.3.400.jpg"
+    ],
+    "barcode": "8901023028502"
+  },
+  {
+    "name": "Cinthol Original Deodorant and Complexion Soap",
+    "brand": "Godrej Consumer Products Limited",
+    "category": "personal-care",
+    "unit": "100 g",
+    "price": 141,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/102/300/0034/front_en.8.400.jpg"
+    ],
+    "barcode": "8901023000034"
+  },
+  {
+    "name": "Cinthol",
+    "brand": "Godrej",
+    "category": "personal-care",
+    "unit": "1 pack",
+    "price": 181,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/102/302/0353/front_en.3.400.jpg"
+    ],
+    "barcode": "8901023020353"
+  },
+  {
+    "name": "Lifebuoy 4+1",
+    "brand": "Indian Brand",
+    "category": "personal-care",
+    "unit": "4×125+125",
+    "price": 199,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/071/3484/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030713484"
+  },
+  {
+    "name": "Lifebuoy handwash  1L",
+    "brand": "Indian Brand",
+    "category": "personal-care",
+    "unit": "1 pack",
+    "price": 38,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/095/3262/front_en.4.400.jpg"
+    ],
+    "barcode": "8901030953262"
+  },
+  {
+    "name": "Lifebuoy",
+    "brand": "Hindustan Unilever limited",
+    "category": "personal-care",
+    "unit": "1 pack",
+    "price": 202,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/095/4825/front_en.5.400.jpg"
+    ],
+    "barcode": "8901030954825"
+  },
+  {
+    "name": "Lifebuoy neem handwash",
+    "brand": "Indian Brand",
+    "category": "personal-care",
+    "unit": "1 pack",
+    "price": 212,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/103/099/8188/front_en.3.400.jpg"
+    ],
+    "barcode": "8901030998188"
+  },
+  {
+    "name": "Soap",
+    "brand": "Lifebuoy",
+    "category": "personal-care",
+    "unit": "1 pack",
+    "price": 74,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/910/605/3502/front_en.3.400.jpg"
+    ],
+    "barcode": "8909106053502"
+  },
+  {
+    "name": "Hamam Soap",
+    "brand": "Hamam is sold by Hindustan Unilever",
+    "category": "personal-care",
+    "unit": "100 g",
+    "price": 53,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/910/605/9160/front_en.5.400.jpg"
+    ],
+    "barcode": "8909106059160"
+  },
+  {
+    "name": "Unpolished Toor Dal",
+    "brand": "Tata Sampann",
+    "category": "dals",
+    "unit": "1 kg",
+    "price": 133,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/404/392/6216/front_en.5.400.jpg"
+    ],
+    "barcode": "8904043926216"
+  },
+  {
+    "name": "Good life toor dal",
+    "brand": "Good Life",
+    "category": "dals",
+    "unit": "2kg",
+    "price": 42,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/290/101/1685/front_en.8.400.jpg"
+    ],
+    "barcode": "8902901011685"
+  },
+  {
+    "name": "Vedaka Toor dal",
+    "brand": "Vedaka",
+    "category": "dals",
+    "unit": "1 kg",
+    "price": 182,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/302/300/5736/front_en.3.400.jpg"
+    ],
+    "barcode": "8903023005736"
+  },
+  {
+    "name": "BB Royal Organic Toor Dal",
+    "brand": "BB Royal",
+    "category": "dals",
+    "unit": "1kg",
+    "price": 42,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/000/004/007/2494/front_en.3.400.jpg"
+    ],
+    "barcode": "40072494"
+  },
+  {
+    "name": "Vedaka Toor / Arhar dal",
+    "brand": "Vedaka",
+    "category": "dals",
+    "unit": "1 pack",
+    "price": 189,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/302/300/5743/front_en.3.400.jpg"
+    ],
+    "barcode": "8903023005743"
+  },
+  {
+    "name": "unpolished toor deal (arhar dal)",
+    "brand": "Indian Brand",
+    "category": "dals",
+    "unit": "1 pack",
+    "price": 152,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/615/966/0084/front_en.5.400.jpg"
+    ],
+    "barcode": "8906159660084"
+  },
+  {
+    "name": "GL Toor dal 500G",
+    "brand": "Indian Brand",
+    "category": "dals",
+    "unit": "500g",
+    "price": 163,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/189/029/012/24726/front_en.3.400.jpg"
+    ],
+    "barcode": "18902901224726"
+  },
+  {
+    "name": "Best farms toor dal 1 kg",
+    "brand": "Indian Brand",
+    "category": "dals",
+    "unit": "1kg",
+    "price": 74,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/290/122/1930/front_en.3.400.jpg"
+    ],
+    "barcode": "8902901221930"
+  },
+  {
+    "name": "GL unpo toor dal 1kg",
+    "brand": "Indian Brand",
+    "category": "dals",
+    "unit": "1 kg",
+    "price": 182,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/413/293/2913/front_en.3.400.jpg"
+    ],
+    "barcode": "8904132932913"
+  },
+  {
+    "name": "Tur dal",
+    "brand": "24 Mantra Organic",
+    "category": "dals",
+    "unit": "1 kg",
+    "price": 117,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/408/350/5808/front_en.5.400.jpg"
+    ],
+    "barcode": "8904083505808"
+  },
+  {
+    "name": "toor dal",
+    "brand": "SS",
+    "category": "dals",
+    "unit": "1kg",
+    "price": 154,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/413/296/5898/front_en.3.400.jpg"
+    ],
+    "barcode": "8904132965898"
+  },
+  {
+    "name": "toor dal",
+    "brand": "Simply Smart",
+    "category": "dals",
+    "unit": "1 pack",
+    "price": 122,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/413/296/5614/front_en.3.400.jpg"
+    ],
+    "barcode": "8904132965614"
+  },
+  {
+    "name": "Toor dal 500",
+    "brand": "Good Life",
+    "category": "dals",
+    "unit": "500g",
+    "price": 190,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/290/122/4726/front_en.3.400.jpg"
+    ],
+    "barcode": "8902901224726"
+  },
+  {
+    "name": "Toor dal 1kg",
+    "brand": "Indian Brand",
+    "category": "dals",
+    "unit": "1 pack",
+    "price": 32,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/290/122/4733/front_en.3.400.jpg"
+    ],
+    "barcode": "8902901224733"
+  },
+  {
+    "name": "Toor dal 500g",
+    "brand": "Indian Brand",
+    "category": "dals",
+    "unit": "1 pack",
+    "price": 70,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/413/295/3949/front_en.3.400.jpg"
+    ],
+    "barcode": "8904132953949"
+  },
+  {
+    "name": "toor dal independence",
+    "brand": "Indian Brand",
+    "category": "dals",
+    "unit": "1 pack",
+    "price": 53,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/413/295/3932/front_en.3.400.jpg"
+    ],
+    "barcode": "8904132953932"
+  },
+  {
+    "name": "Toor / Arhar Dal unpolished",
+    "brand": "Good Life",
+    "category": "dals",
+    "unit": "500g",
+    "price": 69,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/416/293/0866/front_en.3.400.jpg"
+    ],
+    "barcode": "8904162930866"
+  },
+  {
+    "name": "Arhar Dal (Toor Dal)",
+    "brand": "Fortune",
+    "category": "dals",
+    "unit": "1 kg",
+    "price": 156,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/600/881/5153/front_en.3.400.jpg"
+    ],
+    "barcode": "8906008815153"
+  },
+  {
+    "name": "Toor Dal",
+    "brand": "Parry's",
+    "category": "dals",
+    "unit": "1 kg",
+    "price": 82,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/600/901/0434/front_en.3.400.jpg"
+    ],
+    "barcode": "8906009010434"
+  },
+  {
+    "name": "Good Life Toor Arhar Dal 5 Kg Bag",
+    "brand": "Good Life",
+    "category": "dals",
+    "unit": "5kg",
+    "price": 77,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/413/294/4343/front_en.3.400.jpg"
+    ],
+    "barcode": "8904132944343"
+  },
+  {
+    "name": "Urad Dal",
+    "brand": "Good Life",
+    "category": "dals",
+    "unit": "2kgs",
+    "price": 219,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/290/102/7280/front_en.5.400.jpg"
+    ],
+    "barcode": "8902901027280"
+  },
+  {
+    "name": "Good life urad dal chillka",
+    "brand": "Good life",
+    "category": "dals",
+    "unit": "500g",
+    "price": 132,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/290/122/4825/front_en.3.400.jpg"
+    ],
+    "barcode": "8902901224825"
+  },
+  {
+    "name": "urad dal",
+    "brand": "gl",
+    "category": "dals",
+    "unit": "500g",
+    "price": 122,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/290/122/5150/front_en.3.400.jpg"
+    ],
+    "barcode": "8902901225150"
+  },
+  {
+    "name": "Unpolished White Urad Whole",
+    "brand": "Vedaka",
+    "category": "dals",
+    "unit": "2 kg",
+    "price": 207,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/302/301/5186/front_en.3.400.jpg"
+    ],
+    "barcode": "8903023015186"
+  },
+  {
+    "name": "Urad Gota",
+    "brand": "Tenali Vijayalakshmi Deer",
+    "category": "dals",
+    "unit": "1kg",
+    "price": 69,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/800/443/1016/front_en.3.400.jpg"
+    ],
+    "barcode": "8908004431016"
+  },
+  {
+    "name": "Organic Urad Dal White Split-500g",
+    "brand": "24 Mantra",
+    "category": "dals",
+    "unit": "500g",
+    "price": 166,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/408/350/5914/front_en.3.400.jpg"
+    ],
+    "barcode": "8904083505914"
+  },
+  {
+    "name": "Organic Urad Black Split",
+    "brand": "24 Mantra Organic",
+    "category": "dals",
+    "unit": "500g",
+    "price": 21,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/408/350/3941/front_en.7.400.jpg"
+    ],
+    "barcode": "8904083503941"
+  },
+  {
+    "name": "Conscious food urad dal",
+    "brand": "Conscious Food",
+    "category": "dals",
+    "unit": "500 g",
+    "price": 174,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/403/970/1193/front_en.3.400.jpg"
+    ],
+    "barcode": "8904039701193"
+  },
+  {
+    "name": "Organic Urad dal whole",
+    "brand": "Organic Tattva",
+    "category": "dals",
+    "unit": "500gm",
+    "price": 120,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/605/544/0148/front_en.3.400.jpg"
+    ],
+    "barcode": "8906055440148"
+  },
+  {
+    "name": "Good life urad dal",
+    "brand": "Good life",
+    "category": "dals",
+    "unit": "1kg",
+    "price": 185,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/290/122/5174/front_en.3.400.jpg"
+    ],
+    "barcode": "8902901225174"
+  },
+  {
+    "name": "Good Life unpolished urad gota",
+    "brand": "Good Life",
+    "category": "dals",
+    "unit": "500g",
+    "price": 117,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/413/293/2982/front_en.3.400.jpg"
+    ],
+    "barcode": "8904132932982"
+  },
+  {
+    "name": "My Kitchen Urad Dal Whole",
+    "brand": "My Kitchen",
+    "category": "dals",
+    "unit": "1kg",
+    "price": 26,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/801/258/6074/front_en.3.400.jpg"
+    ],
+    "barcode": "8908012586074"
+  },
+  {
+    "name": "Unpolished Urad dal",
+    "brand": "Tata Sampann",
+    "category": "dals",
+    "unit": "500g",
+    "price": 144,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/404/392/6124/front_en.3.400.jpg"
+    ],
+    "barcode": "8904043926124"
+  },
+  {
+    "name": "Tata Sampann Unpo Urad Dal 1Kg",
+    "brand": "Indian Brand",
+    "category": "dals",
+    "unit": "1 pack",
+    "price": 132,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/404/392/6117/front_en.3.400.jpg"
+    ],
+    "barcode": "8904043926117"
+  },
+  {
+    "name": "AA Unbarnded Urad Dal Gota",
+    "brand": "Indian Brand",
+    "category": "dals",
+    "unit": "200g",
+    "price": 111,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/000/012/000/0555/front_en.3.400.jpg"
+    ],
+    "barcode": "0000120000555"
+  },
+  {
+    "name": "brown basmati rice",
+    "brand": "Daawat",
+    "category": "rice",
+    "unit": "1kg",
+    "price": 87,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/153/707/4354/front_en.20.400.jpg"
+    ],
+    "barcode": "8901537074354"
+  },
+  {
+    "name": "India gate super Basmati rice 1.5 kg",
+    "brand": "KRBL limited",
+    "category": "rice",
+    "unit": "1.5 kg",
+    "price": 89,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/069/022/510/1103/front_en.9.400.jpg"
+    ],
+    "barcode": "0690225101103"
+  },
+  {
+    "name": "Dawat pulav basmati rice 500g",
+    "brand": "Indian Brand",
+    "category": "rice",
+    "unit": "500g",
+    "price": 111,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/153/707/4934/front_en.3.400.jpg"
+    ],
+    "barcode": "8901537074934"
+  },
+  {
+    "name": "Riz basmati",
+    "brand": "Indian Brand",
+    "category": "rice",
+    "unit": "1 pack",
+    "price": 118,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/104/700/1055/front_fr.4.400.jpg"
+    ],
+    "barcode": "8901047001055"
+  },
+  {
+    "name": "Brown Rice India gate 1 kg",
+    "brand": "India Gate",
+    "category": "rice",
+    "unit": "1kg",
+    "price": 39,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/069/022/510/6542/front_en.7.400.jpg"
+    ],
+    "barcode": "0690225106542"
+  },
+  {
+    "name": "Dwt rozana supr basmati rice 1 kg",
+    "brand": "Daawat",
+    "category": "rice",
+    "unit": "1kg",
+    "price": 174,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/153/700/7123/front_en.11.400.jpg"
+    ],
+    "barcode": "8901537007123"
+  },
+  {
+    "name": "Daawat Rozana Basmati Rice",
+    "brand": "Daawat",
+    "category": "rice",
+    "unit": "5 kg",
+    "price": 150,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/153/700/7116/front_en.3.400.jpg"
+    ],
+    "barcode": "8901537007116"
+  },
+  {
+    "name": "Daawat pulav basmati rice 1kg",
+    "brand": "Daawat",
+    "category": "rice",
+    "unit": "1 kg",
+    "price": 123,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/153/707/4231/front_en.3.400.jpg"
+    ],
+    "barcode": "8901537074231"
+  },
+  {
+    "name": "India Gate Basmati Rice Dubar",
+    "brand": "India Gate",
+    "category": "rice",
+    "unit": "1 kg",
+    "price": 44,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/069/022/510/1134/front_en.25.400.jpg"
+    ],
+    "barcode": "0690225101134"
+  },
+  {
+    "name": "Fortune rozana basmati rice 1 kg",
+    "brand": "Indian Brand",
+    "category": "rice",
+    "unit": "1 kg",
+    "price": 23,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/600/728/7883/front_en.4.400.jpg"
+    ],
+    "barcode": "8906007287883"
+  },
+  {
+    "name": "fortune every day basmati rice full grain",
+    "brand": "fortune",
+    "category": "rice",
+    "unit": "5 kg",
+    "price": 188,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/600/728/7029/front_en.3.400.jpg"
+    ],
+    "barcode": "8906007287029"
+  },
+  {
+    "name": "Pulav Basmati Rice",
+    "brand": "India Gate",
+    "category": "rice",
+    "unit": "1 pack",
+    "price": 128,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/069/022/530/9134/front_en.3.400.jpg"
+    ],
+    "barcode": "0690225309134"
+  },
+  {
+    "name": "AMARA",
+    "brand": "Amara",
+    "category": "rice",
+    "unit": "5kg, 10 kg, 20 kg, 25 kg",
+    "price": 194,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/200/000/014/6048/front_en.3.400.jpg"
+    ],
+    "barcode": "2000000146048"
+  },
+  {
+    "name": "Basmati Brown rice 1kg  (5)",
+    "brand": "First Crop",
+    "category": "rice",
+    "unit": "1kg",
+    "price": 141,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/000/005/101/3170/front_en.5.400.jpg"
+    ],
+    "barcode": "51013170"
+  },
+  {
+    "name": "Premium basmati Rice 1kg(3)",
+    "brand": "Indian Brand",
+    "category": "rice",
+    "unit": "1 pack",
+    "price": 189,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/000/005/101/3963/front_en.7.400.jpg"
+    ],
+    "barcode": "51013963"
+  },
+  {
+    "name": "Kohinoor ex lng basmati rice 1 kg",
+    "brand": "Indian Brand",
+    "category": "rice",
+    "unit": "1 kg",
+    "price": 130,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/600/881/4095/front_en.3.400.jpg"
+    ],
+    "barcode": "8906008814095"
+  },
+  {
+    "name": "Fortune biryani spe basmati rice 1 kg",
+    "brand": "Indian Brand",
+    "category": "rice",
+    "unit": "1 kg",
+    "price": 187,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/600/728/3205/front_en.3.400.jpg"
+    ],
+    "barcode": "8906007283205"
+  },
+  {
+    "name": "Nutella",
+    "brand": "Nutella",
+    "category": "dairy",
+    "unit": "1 kg",
+    "price": 185,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/301/762/042/5035/front_en.583.400.jpg"
+    ],
+    "barcode": "3017620425035"
+  },
+  {
+    "name": "Coca-Cola Original",
+    "brand": "COCA-COLA SERVICES SA/NV",
+    "category": "dairy",
+    "unit": "330 ml",
+    "price": 202,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/544/900/000/0996/front_en.1129.400.jpg"
+    ],
+    "barcode": "5449000000996"
+  },
+  {
+    "name": "Parle-G Biscuit",
+    "brand": "Parle",
+    "category": "dairy",
+    "unit": "45gm",
+    "price": 131,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/171/913/4845/front_en.11.400.jpg"
+    ],
+    "barcode": "8901719134845"
+  },
+  {
+    "name": "PERRIER eau minérale naturelle gazeuse 1L",
+    "brand": "Nestlé",
+    "category": "dairy",
+    "unit": "1000 ml",
+    "price": 229,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/761/303/583/3272/front_en.149.400.jpg"
+    ],
+    "barcode": "7613035833272"
+  },
+  {
+    "name": "Parle-G",
+    "brand": "Parle",
+    "category": "dairy",
+    "unit": "90g",
+    "price": 177,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/171/913/4852/front_en.25.400.jpg"
+    ],
+    "barcode": "8901719134852"
+  },
+  {
+    "name": "Sting Energy",
+    "brand": "PepsiCo",
+    "category": "dairy",
+    "unit": "250 ml",
+    "price": 229,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/208/000/0227/front_en.81.400.jpg"
+    ],
+    "barcode": "8902080000227"
+  },
+  {
+    "name": "Red Bull Energy Drink",
+    "brand": "Red Bull",
+    "category": "dairy",
+    "unit": "250 ml",
+    "price": 106,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/000/009/016/2602/front_en.151.400.jpg"
+    ],
+    "barcode": "90162602"
+  },
+  {
+    "name": "maggi",
+    "brand": "Maggi",
+    "category": "dairy",
+    "unit": "75",
+    "price": 174,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/105/801/7687/front_en.13.400.jpg"
+    ],
+    "barcode": "8901058017687"
+  },
+  {
+    "name": "Marie Gold Biscuit",
+    "brand": "Britannia",
+    "category": "dairy",
+    "unit": "64 g",
+    "price": 120,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/316/2914/front_en.3.400.jpg"
+    ],
+    "barcode": "8901063162914"
+  },
+  {
+    "name": "Mung Dal",
+    "brand": "Balaji",
+    "category": "dairy",
+    "unit": "25 g",
+    "price": 92,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/601/050/0559/front_es.15.400.jpg"
+    ],
+    "barcode": "8906010500559"
+  },
+  {
+    "name": "Thums up",
+    "brand": "Thums Up",
+    "category": "dairy",
+    "unit": "250 ml",
+    "price": 27,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/176/404/2911/front_en.41.400.jpg"
+    ],
+    "barcode": "8901764042911"
+  },
+  {
+    "name": "Balaji Wafers Masala Sev Murmura",
+    "brand": "Balaji Wafers",
+    "category": "dairy",
+    "unit": "40 g",
+    "price": 186,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/601/050/0245/front_en.20.400.jpg"
+    ],
+    "barcode": "8906010500245"
+  },
+  {
+    "name": "Balaji wafers panjabi tadka",
+    "brand": "Balaji",
+    "category": "dairy",
+    "unit": "22g",
+    "price": 110,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/601/050/2232/front_en.6.400.jpg"
+    ],
+    "barcode": "8906010502232"
+  },
+  {
+    "name": "Wheelos Masala Flavour",
+    "brand": "Balaji Wafers",
+    "category": "dairy",
+    "unit": "22 g",
+    "price": 140,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/601/050/0900/front_en.20.400.jpg"
+    ],
+    "barcode": "8906010500900"
+  },
+  {
+    "name": "Sprite",
+    "brand": "Coca-Cola",
+    "category": "dairy",
+    "unit": "250 ml",
+    "price": 204,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/176/403/2912/front_en.48.400.jpg"
+    ],
+    "barcode": "8901764032912"
+  },
+  {
+    "name": "POTATO WAFERS",
+    "brand": "Balaji",
+    "category": "dairy",
+    "unit": "1 pack",
+    "price": 106,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/601/050/0023/front_en.8.400.jpg"
+    ],
+    "barcode": "8906010500023"
+  },
+  {
+    "name": "HELL",
+    "brand": "Hell",
+    "category": "dairy",
+    "unit": "250 ml",
+    "price": 167,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/599/988/403/4469/front_en.61.400.jpg"
+    ],
+    "barcode": "5999884034469"
+  },
+  {
+    "name": "Original Oreo",
+    "brand": "Cadbury",
+    "category": "dairy",
+    "unit": "41.75 g",
+    "price": 136,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/762/220/222/5512/front_en.28.400.jpg"
+    ],
+    "barcode": "7622202225512"
+  },
+  {
+    "name": "maggi",
+    "brand": "Nestlé",
+    "category": "dairy",
+    "unit": "70",
+    "price": 174,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/105/800/0290/front_en.36.400.jpg"
+    ],
+    "barcode": "8901058000290"
+  },
+  {
+    "name": "Tata Salt",
+    "brand": "Tata",
+    "category": "dairy",
+    "unit": "1 kg",
+    "price": 20,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/404/390/1015/front_en.34.400.jpg"
+    ],
+    "barcode": "8904043901015"
+  },
+  {
+    "name": "Quaker White Oats",
+    "brand": "Quaker",
+    "category": "dairy",
+    "unit": "500g",
+    "price": 72,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/500/010/847/8119/front_en.88.400.jpg"
+    ],
+    "barcode": "5000108478119"
+  },
+  {
+    "name": "Nutella",
+    "brand": "Ferrero",
+    "category": "beverages",
+    "unit": "15.0 g",
+    "price": 116,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/000/008/017/7173/front_en.511.400.jpg"
+    ],
+    "barcode": "80177173"
+  },
+  {
+    "name": "Diet Coke Can 250ml",
+    "brand": "Coca-Cola",
+    "category": "beverages",
+    "unit": "4",
+    "price": 98,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/176/406/1257/front_en.15.400.jpg"
+    ],
+    "barcode": "8901764061257"
+  },
+  {
+    "name": "Nature valley crunchy",
+    "brand": "Nature Valley",
+    "category": "beverages",
+    "unit": "10 Barres",
+    "price": 208,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/841/007/660/1445/front_fr.49.400.jpg"
+    ],
+    "barcode": "8410076601445"
+  },
+  {
+    "name": "Original Custard powder",
+    "brand": "Bird's",
+    "category": "beverages",
+    "unit": "350 g",
+    "price": 162,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/500/035/490/8248/front_en.33.400.jpg"
+    ],
+    "barcode": "5000354908248"
+  },
+  {
+    "name": "Diet coke",
+    "brand": "Coca-Cola",
+    "category": "beverages",
+    "unit": "300 ml",
+    "price": 214,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/394/876/406/1257/front_en.4.400.jpg"
+    ],
+    "barcode": "3948764061257"
+  },
+  {
+    "name": "Mogu lychee",
+    "brand": "Sappe Public Company Limited",
+    "category": "beverages",
+    "unit": "320 ml",
+    "price": 28,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/885/038/910/0684/front_en.130.400.jpg"
+    ],
+    "barcode": "8850389100684"
+  },
+  {
+    "name": "Ginger Crystallized In Dark Chocolate",
+    "brand": "Chocolove",
+    "category": "beverages",
+    "unit": "3.2 g",
+    "price": 161,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/071/627/000/1660/front_en.41.400.jpg"
+    ],
+    "barcode": "0716270001660"
+  },
+  {
+    "name": "Apple Cider Vinegar",
+    "brand": "Bragg",
+    "category": "beverages",
+    "unit": "16 FL OZ (473 ml)",
+    "price": 31,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/007/430/500/1161/front_en.73.400.jpg"
+    ],
+    "barcode": "0074305001161"
+  },
+  {
+    "name": "Dairy Milk",
+    "brand": "Cadbury",
+    "category": "beverages",
+    "unit": "12g",
+    "price": 168,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/762/220/281/8332/front_en.16.400.jpg"
+    ],
+    "barcode": "7622202818332"
+  },
+  {
+    "name": "Kurkure",
+    "brand": "Kurkure",
+    "category": "beverages",
+    "unit": "78 g",
+    "price": 86,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/149/110/0519/front_en.48.400.jpg"
+    ],
+    "barcode": "8901491100519"
+  },
+  {
+    "name": "marie gold",
+    "brand": "Indian Brand",
+    "category": "beverages",
+    "unit": "1 pack",
+    "price": 139,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/106/337/1057/front_en.15.400.jpg"
+    ],
+    "barcode": "8901063371057"
+  },
+  {
+    "name": "Pepsi",
+    "brand": "Pepsi",
+    "category": "beverages",
+    "unit": "400ml",
+    "price": 168,
+    "images": [
+      "https://images.openfoodfacts.org/images/products/890/208/010/4581/front_en.3.400.jpg"
+    ],
+    "barcode": "8902080104581"
+  }
+]

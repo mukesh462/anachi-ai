@@ -1,6 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ImageWithSkeleton } from '@/components/ui/ImageWithSkeleton';
+
 import { APP_COLORS, APP_FONT_STYLES } from '@/constants/appTheme';
 import {
   AppLang,
@@ -12,15 +14,19 @@ import { useResponsive } from '@/utils/responsive';
 
 interface AllCategoriesGridProps {
   lang: AppLang;
-  onSelectCategory: (target: UiCategory['target']) => void;
+  categories?: UiCategory[];
+  onSelectCategory: (target: UiCategory['target'], slug?: string) => void;
 }
 
 export function AllCategoriesGrid({
   lang,
+  categories,
   onSelectCategory,
 }: AllCategoriesGridProps) {
   const { rs, rf } = useResponsive();
   const t = UI_TRANSLATIONS[lang];
+  const displayCategories =
+    categories && categories.length > 0 ? categories : HOME_CATEGORIES;
 
   return (
     <View style={{ gap: rs(8) }}>
@@ -28,11 +34,11 @@ export function AllCategoriesGrid({
         {t.shopByCatTitle}
       </Text>
       <View style={[styles.grid, { gap: rs(8) }]}>
-        {HOME_CATEGORIES.map((cat) => (
+        {displayCategories.map((cat) => (
           <Pressable
             key={cat.id}
             style={styles.item}
-            onPress={() => onSelectCategory(cat.target)}>
+            onPress={() => onSelectCategory(cat.target, cat.slug)}>
             <View
               style={[
                 styles.iconBox,
@@ -40,9 +46,15 @@ export function AllCategoriesGrid({
                   height: rs(58),
                   borderRadius: rs(12),
                   backgroundColor: cat.bg,
+                  overflow: 'hidden',
                 },
               ]}>
-              <Text style={{ fontSize: rf(24) }}>{cat.emoji}</Text>
+              <ImageWithSkeleton
+                uri={cat.imageUrl}
+                fallbackEmoji={cat.emoji}
+                emojiSize={rf(24)}
+                style={{ width: '100%', height: '100%' }}
+              />
             </View>
             <Text
               style={[styles.label, { fontSize: rf(9.5), marginTop: rs(4) }]}
