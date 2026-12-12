@@ -36,6 +36,7 @@ const COPY = {
     desc: 'We will send a 4-digit OTP to verify your number',
     label: 'Mobile Number (10 Digits)',
     error: 'Please enter a valid 10-digit mobile number',
+    apiError: 'Unable to send OTP. Please check your connection and try again.',
     next: 'Next  →',
     footer: '100% Secure OTP Verification • AnachiKadai',
   },
@@ -47,6 +48,7 @@ const COPY = {
     desc: 'சரிபார்ப்பிற்காக 4-இலக்க OTP குறியீடு அனுப்பப்படும்',
     label: 'மொபைல் எண் (10 இலக்கங்கள்)',
     error: 'சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்',
+    apiError: 'OTP அனுப்ப முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
     next: 'அடுத்து  →',
     footer: '100% பாதுகாப்பான OTP சரிபார்ப்பு • AnachiKadai',
   },
@@ -78,7 +80,7 @@ export function LoginScreenView({ onNext }: LoginScreenViewProps) {
       await authApi.sendOtp(digits, lang);
       onNext?.(digits, lang);
     } catch (apiErr) {
-      setError(getApiErrorMessage(apiErr, t.error));
+      setError(getApiErrorMessage(apiErr, t.apiError));
     } finally {
       setSubmitting(false);
     }
