@@ -1,0 +1,28 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: nambakadai-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: anachi-ai
+      MYSQL_USER: nambakadai_user
+      MYSQL_PASSWORD: NambaKadai2026
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  api:
+    image: hopefullsoul/nambakadai-api:0.1
+    container_name: nambakadai-api
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+
+volumes:
+  mysql_data:
