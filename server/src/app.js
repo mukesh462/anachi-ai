@@ -32,7 +32,7 @@ if (env.nodeEnv !== 'test') {
 app.get('/', (_req, res) => {
   res.status(200).json({
     success: true,
-    service: 'anachi-ai-backend',
+    service: 'anachi-ai-backend-non-stop',
     version: '1.0.0',
   });
 });
