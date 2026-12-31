@@ -59,7 +59,7 @@ pipeline {
             echo "Deployment succeeded! ${APP_NAME} (${IMAGE_TAG}) is running on port 5000."
         }
         failure {
-            echo "Pipeline failed. Check the stage logs above."
+            echo "Pipeline failed. Check the stage logs abo ve."
         }
     }
 }
