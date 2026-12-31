@@ -26,7 +26,7 @@ pipeline {
 
         stage('Deploy Container') {
             steps {
-                withCredentials([file(credentialsId: 'anachi-ai-env', variable: 'ENV_FILE')]) {
+                withCredentials([file(credentialsId: 'anachi-env', variable: 'ENV_FILE')]) {
                     sh '''
                         docker network create "$DOCKER_NET" || true
                         docker rm -f "$APP_NAME" || true
